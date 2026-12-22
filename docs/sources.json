@@ -1,0 +1,53 @@
+{
+  "commit": "3541721858ec3634983125e472f97f8a3d65f571",
+  "files": {
+    "e1/persistent_lifecycle_gate.py": {
+      "sha256": "757fc6deb3b5571f368dfa66a42faec35b7206fa982847f7abddc119ca5689b7",
+      "copy": "persistent_lifecycle_gate.py"
+    },
+    "e1/lifecycle_gate_result.py": {
+      "sha256": "7c667d4291e15e5d3fe8eb3b34d26ac3d15a06b42993a4057b5fef9ab5ded63e",
+      "copy": "lifecycle_gate_result.py"
+    },
+    "e1/runtime_guards.py": {
+      "sha256": "3c3d7796954b7ae2f4052f4f448a26e2b4fb245467cf45aa5c14812ba75fd13c",
+      "copy": "runtime_guards.py"
+    },
+    "e2/nav_stall_observer.py": {
+      "sha256": "a01c8d665b388635ee41d5d28f9e93094d088d16882467214091369f78b7ca95",
+      "copy": "nav_stall_observer.py"
+    },
+    "e2/nav_stall_observer_bookstore_velocity_v1.json": {
+      "sha256": "3fc84b9a2ef7b59adcf3778bfb6cd31144b2ac854b1d42be9f4a9d7a845cf100",
+      "copy": "nav_stall_observer_bookstore_velocity_v1.json"
+    },
+    "e2/multistart_contract.py": {
+      "sha256": "a5b1df5fea08351052a31908f9472fbd1547d4c33697db416b38e17c9962068a",
+      "extract": "FROZEN.world"
+    },
+    "e2/scene_roi_reference.py": {
+      "sha256": "bc4fa4d498ce3997b79baec9bd46a4a7e69215d0541b56e08f380b3ecaa78a69",
+      "extract": "_parse_pose _compose_pose _world_boxes"
+    },
+    "e2/verify_bookstore_spawn_clearance.py": {
+      "sha256": "48fa725ea1f79012c34eec2dc1eb06b730da0bcb544c1e3305eacd82dafa140f",
+      "extract": "pose mesh_box wall_triangles collision_boxes"
+    },
+    "e2/scene_start_audit.py": {
+      "sha256": "63f45fa0fca0e310257cfbe95634ed7cf88e4cd7243c48bd90c84bb20171ffdd",
+      "extract": "rotate obstacles"
+    },
+    "e2/formal_episode_artifacts.py": {
+      "sha256": "c200f118f13dd1094d054d9ea4c16d08b4b3e9e1c12c510b2af87087cb2919d4",
+      "extract": "restore_map"
+    },
+    "e2/tag_ch2_simple_map_coverage_evaluator.py": {
+      "sha256": "a0afe562f022a256ba24af7af2b5302b265fb3502a48a1989b54f6050e2b90a5",
+      "extract": "map_origin load_snapshot"
+    },
+    "e2/evaluate_ch2_calibration_map.py": {
+      "sha256": "098efcee7a12d05a4855d8baee8c3f98319159024172facfa3a4d81cdc1d26cd",
+      "extract": "yaw rot start_transform"
+    }
+  }
+}

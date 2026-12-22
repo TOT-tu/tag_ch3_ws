@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(tag_ch3_benchmark)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY config launch maps scripts DESTINATION share/${PROJECT_NAME})
+ament_package()

@@ -1,0 +1,249 @@
+{
+  "tasks_sha": "0054f8deeebe71282863b6445c2b44f7aeccf38d5bd50222b2c18db7b41791d8",
+  "selected": {
+    "corridor": {
+      "kind": "world",
+      "yaml": "corridor_world.yaml",
+      "tf": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source": {
+        "method": "projected collision hulls, 5mm subgrid"
+      },
+      "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de",
+      "files": {
+        "corridor_world.yaml": "f47043ff399b15f5e986b9ad9f760c15d244878e792ef6107134880e96834159",
+        "corridor_world.pgm": "d7179c7e4a9187cdbd65cf313575cafa55b9110de3f82f7ad1237ca536045307"
+      }
+    },
+    "bookstore": {
+      "kind": "world",
+      "yaml": "bookstore_world.yaml",
+      "tf": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source": {
+        "method": "projected collision hulls, 5mm subgrid"
+      },
+      "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498",
+      "files": {
+        "bookstore_world.yaml": "7081d0bfe6ad3cb4d19dcf03fd0604267030a59b6816398a6f09160ee12cbd4e",
+        "bookstore_world.pgm": "2a93968bde7d346ccb7603a2ac9a77248505daa79ebbe37ab24e0d8d201c21f1"
+      }
+    }
+  },
+  "tasks": {
+    "T1": {
+      "slam": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 1.55208,
+        "min_cell_center_m": 1.9,
+        "door_m": null,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "world": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 1.58235,
+        "min_cell_center_m": 1.9,
+        "door_m": null,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "continuous_clearance_lower_m": 1.6327
+    },
+    "T2": {
+      "slam": {
+        "pass": false,
+        "grid_disk_clearance_bound_m": -0.01798,
+        "min_cell_center_m": 0.3,
+        "door_m": 0.65,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "world": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 0.01235,
+        "min_cell_center_m": 0.35,
+        "door_m": 0.7,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "continuous_clearance_lower_m": 0.0627
+    },
+    "T3": {
+      "slam": {
+        "pass": false,
+        "grid_disk_clearance_bound_m": -0.01798,
+        "min_cell_center_m": 0.3,
+        "door_m": 0.65,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "world": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 0.01235,
+        "min_cell_center_m": 0.35,
+        "door_m": 0.7,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "continuous_clearance_lower_m": 0.0627
+    },
+    "T4": {
+      "slam": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 0.00685,
+        "min_cell_center_m": 0.35,
+        "door_m": null,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "world": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 0.03235,
+        "min_cell_center_m": 0.4,
+        "door_m": null,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "continuous_clearance_lower_m": 0.0618
+    },
+    "T5": {
+      "slam": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 0.31057,
+        "min_cell_center_m": 0.65,
+        "door_m": null,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "world": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 0.43235,
+        "min_cell_center_m": 0.8,
+        "door_m": null,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "continuous_clearance_lower_m": 0.44429
+    },
+    "T6": {
+      "slam": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 0.05001,
+        "min_cell_center_m": 0.4,
+        "door_m": null,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "world": {
+        "pass": true,
+        "grid_disk_clearance_bound_m": 0.10584,
+        "min_cell_center_m": 0.45,
+        "door_m": null,
+        "start_goal": [
+          0,
+          0
+        ]
+      },
+      "continuous_clearance_lower_m": 0.15655
+    }
+  },
+  "maps": {
+    "corridor_slam": {
+      "yaml": "corridor_slam.yaml",
+      "tf": [
+        8.108798945127683,
+        -0.3099999995707929,
+        5.88982769566742e-11
+      ],
+      "source": {
+        "run": "649005",
+        "raw_sha": "7ae563529bf5d8e7e45f460b00e87162a2ad989ce75335c1c21e55d6178da06e",
+        "gz_sha": "8bc69dd821e89133a4f8a68e7a3c04eadcd779a61b5848fbc12264fd84bb4064"
+      },
+      "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de",
+      "files": {
+        "corridor_slam.yaml": "894e5713d524d34cb44c1fff27ada1e43d6e6d99603a6dbfd90677b9c8f3ff21",
+        "corridor_slam.pgm": "5e04c2e2a333e50052cae2ef364f0765151cebfeb61f39eeab4b7e875d106b58"
+      }
+    },
+    "corridor_world": {
+      "yaml": "corridor_world.yaml",
+      "tf": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source": {
+        "method": "projected collision hulls, 5mm subgrid"
+      },
+      "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de",
+      "files": {
+        "corridor_world.yaml": "f47043ff399b15f5e986b9ad9f760c15d244878e792ef6107134880e96834159",
+        "corridor_world.pgm": "d7179c7e4a9187cdbd65cf313575cafa55b9110de3f82f7ad1237ca536045307"
+      }
+    },
+    "bookstore_slam": {
+      "yaml": "bookstore_slam.yaml",
+      "tf": [
+        1.4924786782158468,
+        6.293363989001523,
+        3.0999999999999948
+      ],
+      "source": {
+        "run": "649002",
+        "raw_sha": "462ed566f32c490be91c06d53c54870a67f7b59f8e28f79782938ef431e055c7",
+        "gz_sha": "c10b3acf2c7ff30bf8d45d348fa70267ddc90975f3bb74d891e9f105676dfc80"
+      },
+      "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498",
+      "files": {
+        "bookstore_slam.yaml": "18931cbd9a1cfaf852f640c7d7a5593623ebe89f5a34542334f0b9b87bcfcff1",
+        "bookstore_slam.pgm": "ddbdac78af844fe56d0f531598795631a49575a73beb85d72ccd72a739f3f3d1"
+      }
+    },
+    "bookstore_world": {
+      "yaml": "bookstore_world.yaml",
+      "tf": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source": {
+        "method": "projected collision hulls, 5mm subgrid"
+      },
+      "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498",
+      "files": {
+        "bookstore_world.yaml": "7081d0bfe6ad3cb4d19dcf03fd0604267030a59b6816398a6f09160ee12cbd4e",
+        "bookstore_world.pgm": "2a93968bde7d346ccb7603a2ac9a77248505daa79ebbe37ab24e0d8d201c21f1"
+      }
+    }
+  }
+}

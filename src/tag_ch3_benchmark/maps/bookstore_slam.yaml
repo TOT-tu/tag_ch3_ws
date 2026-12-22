@@ -1,0 +1,10 @@
+free_thresh: 0.25
+image: bookstore_slam.pgm
+mode: trinary
+negate: 0
+occupied_thresh: 0.65
+origin:
+- -6.33836429703543
+- -1.3218211184092947
+- 0.0
+resolution: 0.05

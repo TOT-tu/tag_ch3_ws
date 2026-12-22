@@ -1,0 +1,33 @@
+# Gazebo world, metres and radians. Witnesses are never sent to Nav2.
+T1:
+  scene: corridor
+  start: [-7.0, 0.0, 0.0]
+  goal: [7.0, 0.0, 0.0]
+  via: []
+T2:
+  scene: corridor
+  start: [-6.35, 0.30, 1.013]
+  goal: [-4.50, 4.80, 1.571]
+  via: [[-5.57,1.55],[-5.57,2.44],[-5.57,2.80]]
+  door_x: -5.57
+T3:
+  scene: corridor
+  start: [4.50, 4.80, -2.062]
+  goal: [7.0, 0.40, 0.0]
+  via: [[3.43,2.80],[3.43,1.20],[4.30,0.40]]
+  door_x: 3.43
+T4:
+  scene: bookstore
+  start: [-6.90,-5.95,0.0]
+  goal: [5.50,-5.95,0.0]
+  via: []
+T5:
+  scene: bookstore
+  start: [1.20,-4.75,0.0]
+  goal: [4.20,-4.75,1.571]
+  via: [[1.75,-5.95],[4.20,-5.95]]
+T6:
+  scene: bookstore
+  start: [-3.973,-4.746,-1.319]
+  goal: [-2.256,-5.365,-0.166]
+  via: [[-3.99,-5.58],[-2.55,-5.58]]

@@ -1,0 +1,10 @@
+free_thresh: 0.25
+image: corridor_slam.pgm
+mode: trinary
+negate: 0
+occupied_thresh: 0.65
+origin:
+- -0.8608706514245665
+- -6.80015151058336
+- 0.0
+resolution: 0.05

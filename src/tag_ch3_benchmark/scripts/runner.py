@@ -1,0 +1,91 @@
+"""Host launcher. One container per task. No automatic retries."""
+import argparse
+import fcntl
+import json
+import os
+import shutil
+import subprocess as sp
+from pathlib import Path
+from plan import ROOT, check, jobs, sha
+
+IMAGE='sha256:8a4fb7bc31bc7ea81893e34e5d979acd02bf8f220ed95f17c56500242c2a1e59'
+OUT=ROOT.parents[1]/'runs'
+SETUP="""set -e
+source /opt/ros/jazzy/setup.bash
+source /opt/benchmark_ws/install/setup.bash
+export PYTHONDONTWRITEBYTECODE=1
+"""
+
+
+def output(*cmd):
+    return sp.check_output(cmd,text=True,timeout=30).strip()
+
+
+def fingerprint():
+    import hashlib
+    return hashlib.sha256(json.dumps({str(p.relative_to(ROOT)):sha(p) for p in sorted(ROOT.rglob('*'))
+          if p.is_file() and '__pycache__' not in p.parts},sort_keys=True).encode()).hexdigest()
+
+
+def qualified(base,revision):
+    for r in jobs()[:6]:
+        d=base/'probe'/r['episode_id']
+        check((d/'complete').read_text()==revision and json.loads((d/'request.json').read_bytes())==r
+              and json.loads((d/'result.json').read_bytes())['state']=='PLAN_PASS','PROBE_REQUIRED')
+
+
+def run(mode,r):
+    check(os.getuid()==1000 and os.environ.get('DISPLAY')==':0','DESKTOP')
+    auth=Path(os.environ['XAUTHORITY'])
+    check(auth.is_file() and shutil.disk_usage(ROOT).free>10*2**30,'RESOURCE')
+    output('xdpyinfo')
+    check(not output('docker','ps','-q') and sp.run(['pgrep','-f','^python3 .*batch.py run']).returncode==1,
+          'BUSY')
+    rev=fingerprint()
+    if mode=='drive':
+        qualified(OUT,rev)
+    flags=['--pull=never','--network','bridge','--shm-size','1g','--runtime','runc',
+           '-e','ROS_DOMAIN_ID=224','-e','DISPLAY=:0','-e','XAUTHORITY=/tmp/xauth',
+           '-e','LIBGL_ALWAYS_SOFTWARE=0','-e','QT_X11_NO_MITSHM=1',
+           '-e','FASTRTPS_DEFAULT_PROFILES_FILE=/bench/config/fastdds_udp.xml',
+           '-v',f'{auth}:/tmp/xauth:ro','-v','/tmp/.X11-unix:/tmp/.X11-unix:rw',
+           '-v',f'{ROOT}:/bench:ro','-w','/bench/scripts']
+    sp.run(['docker','run','--rm',*flags,IMAGE,'bash','-c',SETUP+
+            'glxinfo -B && python3 -B -c "import rclpy, run_p2p, nav2_msgs"'],timeout=60,check=True)
+    d=OUT/mode/r['episode_id']
+    d.mkdir(parents=True,exist_ok=False)
+    (d/'mode').write_text(mode)
+    (d/'request.json').write_text(json.dumps(r))
+    cid=output('docker','create',*flags,'-v',f'{d}:/episode:rw',IMAGE,'bash','-c',
+               SETUP+'exec python3 -Bu run_p2p.py')
+    try:
+        (d/'cid').write_text(cid)
+        with (d/'container.log').open('xb') as log:
+            sp.run(['docker','start','-a',cid],stdout=log,stderr=sp.STDOUT,timeout=1100,check=True)
+        check(output('docker','inspect','-f','{{.State.Status}} {{.State.ExitCode}}',cid)=='exited 0','EXIT')
+    finally:
+        if output('docker','inspect','-f','{{.State.Status}}',cid) in ('created','exited'):
+            sp.run(['docker','rm',cid],check=True)
+        else:
+            raise RuntimeError('CONTAINER_HOLD:'+cid)
+    result=json.loads((d/'result.json').read_bytes())
+    check(not json.loads((d/'cleanup.json').read_bytes())['failed'] and fingerprint()==rev,'CLEANUP_OR_DRIFT')
+    check(result['state'] in (['PLAN_PASS'] if mode=='probe' else ['SUCCEEDED','ABORTED','CANCELED']),'RESULT')
+    (d/'complete').write_text(rev)
+    print(result)
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('mode',choices=['probe','drive'])
+    p.add_argument('task',choices=['T'+str(i) for i in range(1,7)])
+    p.add_argument('--repeat',type=int,choices=[1,2,3],default=1)
+    p.add_argument('--authorized',action='store_true')
+    a=p.parse_args()
+    check(a.authorized and (a.mode=='drive' or a.repeat==1),'AUTHORIZATION_OR_REPEAT')
+    r,=[x for x in jobs() if x['task']==a.task and x['repeat']==a.repeat]
+    OUT.mkdir(exist_ok=True)
+    check(OUT.resolve()==OUT,"OUTPUT_LINK")
+    with (OUT/'batch.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        run(a.mode,r)
