@@ -28,6 +28,10 @@ def fingerprint():
           if p.is_file() and '__pycache__' not in p.parts},sort_keys=True).encode()).hexdigest()
 
 
+def current_revision(observer):
+    return fingerprint() + ":" + sha(observer)
+
+
 def qualified(base,revision):
     for r in jobs()[:6]:
         d=base/'probe'/r['episode_id']
@@ -59,7 +63,7 @@ def run(mode, r):
           'BUSY')
     observer = ROOT.parents[1]/'.tmp/build/command_source'
     check(observer.is_file() and os.access(observer,os.X_OK),'BUILD_OBSERVER')
-    rev = fingerprint() + ':' + sha(observer)
+    rev = current_revision(observer)
     if mode=='drive':
         qualified(OUT,rev)
     flags=['--pull=never','--network','bridge','--shm-size','1g','--runtime','runc',
@@ -93,7 +97,7 @@ def run(mode, r):
         else:
             raise RuntimeError('CONTAINER_HOLD:'+cid)
     result=json.loads((d/'result.json').read_bytes())
-    check(not json.loads((d/'cleanup.json').read_bytes())['failed'] and fingerprint()==rev,'CLEANUP_OR_DRIFT')
+    check(not json.loads((d/'cleanup.json').read_bytes())['failed'] and current_revision(observer) == rev,'CLEANUP_OR_DRIFT')
     check(result['state'] in (['PLAN_PASS'] if mode=='probe' else ['SUCCEEDED','ABORTED','CANCELED']),'RESULT')
     (d/'complete').write_text(rev)
     print(result)
