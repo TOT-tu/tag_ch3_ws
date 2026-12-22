@@ -15,13 +15,13 @@ def evaluate(client, r, drive):
     start=client.pose()
     verify_pose(start,r['start'])
     path=client.plan()
-    verify_path(path,start,r['goal'])
+    offset = verify_path(path,start,r['goal'])
     client.ready()
     verify_pose(client.pose(),r['start'])
     if not drive:
-        return dict(state='PLAN_PASS',points=len(path),submitted=0)
+        return dict(state='PLAN_PASS',points=len(path),submitted=0, path_check=offset)
     uid,status,active=client.navigate()
-    return dict(state=terminal(status,uid,active),uuid=uid,submitted=1)
+    return dict(state=terminal(status,uid,active),uuid=uid,submitted=1, path_check=offset)
 
 
 class Client:
@@ -57,6 +57,7 @@ class Client:
                         self.stamps[name]=(time.monotonic(),stamp.sec+stamp.nanosec*1e-9)
                 return cb
             node.create_subscription(kind,topic,bind(topic),qos_profile_sensor_data)
+        self.refresh_sources()
         node.create_subscription(Twist,'/cmd_vel_nav',self.command,qos_profile_sensor_data)
         node.create_subscription(GoalStatusArray,'/navigate_to_pose/_action/status',self.statuses,qos)
 
@@ -78,9 +79,18 @@ class Client:
               and abs(msg.info.origin.orientation.w)>0.999999,'MAP_READBACK')
         self.stamps['map']=True
 
-    def command(self,msg,info):
-        gid=bytes(info['publisher_gid']).hex()
+    def refresh_sources(self):
+        endpoints = self.node.get_publishers_info_by_topic('/cmd_vel_nav')
+        self.sources = [(bytes(x.endpoint_gid).hex(), x.node_name) for x in endpoints]
+        self.refreshed = time.monotonic()
+
+    def command(self, msg, info):
+        # Jazzy only provides timestamps and sequence numbers here.
+        gid = bytes(info.get('publisher_gid') or b'').hex()
+        if gid and resolve_gid(gid, self.sources) == 'UNKNOWN':
+            self.refresh_sources()
         print(json.dumps(dict(wall_ns=time.monotonic_ns(),sim_ns=self.node.get_clock().now().nanoseconds,
+              source_timestamp=info.get('source_timestamp'),sequence=info.get('publication_sequence_number'),
               gid=gid,source=resolve_gid(gid,self.sources),vx=msg.linear.x,wz=msg.angular.z)),file=self.file)
 
     def wait(self,predicate,timeout,reason):
@@ -89,9 +99,7 @@ class Client:
             self.session.alive()
             check(time.monotonic()<deadline,reason)
             if time.monotonic()>self.refreshed+1:
-                self.sources=[(bytes(x.endpoint_gid).hex(),x.node_name) for x in
-                              self.node.get_publishers_info_by_topic('/cmd_vel_nav')]
-                self.refreshed=time.monotonic()
+                self.refresh_sources()
             self.ros.spin_once(self.node,timeout_sec=.05)
 
     def ready(self):

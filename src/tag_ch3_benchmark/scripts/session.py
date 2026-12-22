@@ -65,6 +65,8 @@ class Session:
         argv=shlex.split(' '.join(seed['argv']))
         check(seed['episode']==self.ep and argv[2:10]==['sim',world,'-s','-r','-v','-v1','--seed',str(r['seed'])],'SEED')
         if drive:
+            self.launch('command_source','/command_source','--ros-args','-p','use_sim_time:=true',
+                        '--log-level','error')
             obs=TOOLS/'nav_stall_observer.py'
             self.launch('observer','python3',obs,'--output',E/'nav_diagnostic','--run-id',self.ep,
                         '--episode-id',self.ep,'--source-revision',sha(obs),
@@ -87,4 +89,8 @@ class Session:
         save('cleanup.json',dict(failed=failures,roles=list(self.groups)))
         check(not failures,'CLEANUP_FAILED')
         if 'observer' in self.groups:
+            rows = (E/"command_source.log").read_text().splitlines()
+            samples = [json.loads(row) for row in rows if row.startswith("{")]
+            check(samples and all(x["gid"] for x in samples), "MISSING_COMMAND_SOURCE")
+            save("source_summary.json", dict(total=len(samples), unknown=sum(x["source"]=="UNKNOWN" for x in samples)))
             verify_observer(json.loads((E/'nav_diagnostic/observer_status.json').read_bytes()),self.ep)

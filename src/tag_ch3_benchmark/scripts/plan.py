@@ -58,7 +58,13 @@ def jobs(root=ROOT):
 def verify_path(points, start, goal):
     check(len(points)>=2 and all(len(p)==2 and all(map(math.isfinite,p)) for p in points), 'PATH')
     check(math.dist(points[0],start[:2])<=0.15, 'PATH_START')
-    check(math.dist(points[-1],goal[:2])<=0.15, 'PATH_END')
+    limits = yaml.safe_load((ROOT/'config/navigation.yaml').read_text())
+    planning = limits['planner_server']['ros__parameters']['GridBased']['tolerance']
+    arrival = limits['controller_server']['ros__parameters']['general_goal_checker']['xy_goal_tolerance']
+    error = math.dist(points[-1],goal[:2])
+    check(error <= planning + 1e-9, f'PATH_END_OFFSET_M={error}')
+    return dict(offset_m=error, planner_tolerance_m=planning, arrival_tolerance_m=arrival,
+                outside_arrival_radius=error > arrival + 1e-9)
 
 
 def resolve_gid(gid, publishers):

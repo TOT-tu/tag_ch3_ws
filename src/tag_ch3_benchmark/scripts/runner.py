@@ -4,6 +4,7 @@ import fcntl
 import json
 import os
 import shutil
+import time
 import subprocess as sp
 from pathlib import Path
 from plan import ROOT, check, jobs, sha
@@ -34,14 +35,31 @@ def qualified(base,revision):
               and json.loads((d/'result.json').read_bytes())['state']=='PLAN_PASS','PROBE_REQUIRED')
 
 
-def run(mode,r):
+def preflight(mode, flags, identity, cache):
+    if mode == 'check':
+        cache.unlink(missing_ok=True)
+        sp.run(['docker', 'run', '--rm', *flags, IMAGE, 'bash', '-c', SETUP +
+                'glxinfo -B && python3 -B -c "import rclpy, run_p2p, nav2_msgs"'],
+               timeout=60, check=True)
+        cache.write_text(json.dumps(dict(identity=identity, started=time.monotonic())))
+        print('PREFLIGHT_PASS')
+        return
+    check(cache.is_file(), 'CHECK_REQUIRED')
+    saved = json.loads(cache.read_bytes())
+    check(saved['identity'] == identity and 0 <= time.monotonic()-saved['started'] < 12*3600,
+          'PREFLIGHT_EXPIRED_OR_CHANGED')
+
+
+def run(mode, r):
     check(os.getuid()==1000 and os.environ.get('DISPLAY')==':0','DESKTOP')
     auth=Path(os.environ['XAUTHORITY'])
     check(auth.is_file() and shutil.disk_usage(ROOT).free>10*2**30,'RESOURCE')
     output('xdpyinfo')
     check(not output('docker','ps','-q') and sp.run(['pgrep','-f','^python3 .*batch.py run']).returncode==1,
           'BUSY')
-    rev=fingerprint()
+    observer = ROOT.parents[1]/'.tmp/build/command_source'
+    check(observer.is_file() and os.access(observer,os.X_OK),'BUILD_OBSERVER')
+    rev = fingerprint() + ':' + sha(observer)
     if mode=='drive':
         qualified(OUT,rev)
     flags=['--pull=never','--network','bridge','--shm-size','1g','--runtime','runc',
@@ -50,8 +68,14 @@ def run(mode,r):
            '-e','FASTRTPS_DEFAULT_PROFILES_FILE=/bench/config/fastdds_udp.xml',
            '-v',f'{auth}:/tmp/xauth:ro','-v','/tmp/.X11-unix:/tmp/.X11-unix:rw',
            '-v',f'{ROOT}:/bench:ro','-w','/bench/scripts']
-    sp.run(['docker','run','--rm',*flags,IMAGE,'bash','-c',SETUP+
-            'glxinfo -B && python3 -B -c "import rclpy, run_p2p, nav2_msgs"'],timeout=60,check=True)
+    flags.extend(['-v',f'{observer}:/command_source:ro'])
+    identity = dict(image=IMAGE, revision=rev, uid=os.getuid(), display=os.environ['DISPLAY'],
+                    session=os.getenv('XDG_SESSION_ID'), boot=Path('/proc/sys/kernel/random/boot_id').read_text(),
+                    auth=str(auth), auth_mtime=auth.stat().st_mtime_ns,
+                    display_inode=Path('/tmp/.X11-unix/X0').stat().st_ino)
+    preflight(mode, flags, identity, OUT/'preflight.json')
+    if mode == 'check':
+        return
     d=OUT/mode/r['episode_id']
     d.mkdir(parents=True,exist_ok=False)
     (d/'mode').write_text(mode)
@@ -77,13 +101,17 @@ def run(mode,r):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('mode',choices=['probe','drive'])
-    p.add_argument('task',choices=['T'+str(i) for i in range(1,7)])
+    p.add_argument('mode',choices=['check','probe','drive'])
+    p.add_argument('task',nargs='?',choices=['T'+str(i) for i in range(1,7)])
     p.add_argument('--repeat',type=int,choices=[1,2,3],default=1)
     p.add_argument('--authorized',action='store_true')
     a=p.parse_args()
     check(a.authorized and (a.mode=='drive' or a.repeat==1),'AUTHORIZATION_OR_REPEAT')
-    r,=[x for x in jobs() if x['task']==a.task and x['repeat']==a.repeat]
+    check((a.mode=='check') == (a.task is None),'TASK_REQUIRED_ONLY_FOR_EPISODE')
+    jobs_to_run = jobs()
+    r = None
+    if a.task:
+        r, = [x for x in jobs_to_run if x['task']==a.task and x['repeat']==a.repeat]
     OUT.mkdir(exist_ok=True)
     check(OUT.resolve()==OUT,"OUTPUT_LINK")
     with (OUT/'batch.lock').open('a') as lock:

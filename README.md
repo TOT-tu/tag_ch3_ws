@@ -40,6 +40,8 @@ python3 -B "$b/scripts/persistent_lifecycle_gate.py" --self-test
 目前仅完成离线验证。先结束第二章任务并获得对应实测授权。桌面 robot 用户、DISPLAY=:0、XAUTHORITY、原 Jazzy 镜像和 Docker 均须可用。脚本按单容器运行，入口不编译，直接只读挂载 benchmark 包，结果在本仓 runs。首次仅做 T1 无行驶准入，人工核查地图、AMCL、TF、参数、种子、路径及进程清理。随后依次 T2–T6。下列是将来获批后单次调用示例，不含批量授权。
 
 ```bash
+bash src/tag_ch3_benchmark/scripts/build_source.sh
+python3 -B src/tag_ch3_benchmark/scripts/runner.py check --authorized
 python3 -B src/tag_ch3_benchmark/scripts/runner.py probe T1 --authorized
 # 六次同版规划全部通过并获闭环授权后
 python3 -B src/tag_ch3_benchmark/scripts/runner.py drive T1 --repeat 1 --authorized
@@ -52,3 +54,7 @@ probe 只请求路径。drive 重新校验并只派发一次 NavigateToPose。�
 commands.jsonl 以发布者 GID 匹配实际节点，未知单列。与 nav_diagnostic 的速度、里程计、动作状态和地图快照按仿真时间对齐，排除恢复行为和正常目标调姿。V2 未记录 700 条候选的权重，发布源无法证明左右权重抵消，仍需专门观测判断。软件死区是本平台冻结约束，未经真机标定不能等同电机静摩擦阈值。
 
 V3 保留安全检查，研究共享 EDT 的轮廓净空与前向推进。只有实际进展不足、有效控制不足且存在安全可行样本时，才结合左右前方净空、路径方向与短时滞回偏好转向。遇净空下降、目标改变、路径重建或正常调姿时释放。无安全方向不施加激励。避免硬锁方向及固定权重比例。只评价前进或转向，原生行为树恢复单独统计。
+
+## V2A 补充审阅
+
+见 [论文交接](docs/CH3_THESIS_HANDOFF.md) 和 [项目台账](docs/PROJECT_LEDGER.md)。Jazzy Python 原始 commands.jsonl 保留无 GID 时的 UNKNOWN，逐条命令发布来源以 command_source.log 的 JSON 行为准。构建使用冻结镜像，单独编译被动观察器。离线验证可执行 bash src/tag_ch3_benchmark/tests/smoke.sh。check 在同桌面与同版本会话有效期 12 小时，失效须重做。规划端点偏移超过 0.15 m 且不超过 0.50 m 会标记，导航成功仍按原生终态判断。

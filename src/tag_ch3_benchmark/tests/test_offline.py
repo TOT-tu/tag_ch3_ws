@@ -109,3 +109,31 @@ class Offline(unittest.TestCase):
             (d/'complete').write_text('B')
             with self.assertRaisesRegex(ValueError,'PROBE_REQUIRED'):
                 qualified(base,'A')
+
+    def test_offset_band(self):
+        for error,warn in [(0.15,False),(.151,True),(.5,True)]:
+            self.client.plan.return_value=[[-7.,0.],[7.-error,0.]]
+            result=evaluate(self.client,self.r,False)
+            self.assertAlmostEqual(result['path_check']['offset_m'],error)
+            self.assertEqual(result['path_check']['outside_arrival_radius'],warn)
+        self.client.plan.return_value=[[-7.,0.],[6.49,0.]]
+        with self.assertRaisesRegex(ValueError,'PATH_END_OFFSET'):
+            evaluate(self.client,self.r,True)
+        self.client.navigate.assert_not_called()
+
+    def test_session_preflight(self):
+        from runner import preflight
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, patch('runner.sp.run') as call:
+            cache=Path(tmp)/'check'
+            with self.assertRaisesRegex(ValueError,'CHECK_REQUIRED'):
+                preflight('probe',[],{},cache)
+            preflight('check',[],{},cache)
+            for mode in ['drive','probe']*12:
+                preflight(mode,[],{},cache)
+            call.assert_called_once()
+            with self.assertRaisesRegex(ValueError,'PREFLIGHT_EXPIRED'):
+                preflight('drive',[],{'rev':'changed'},cache)
+            with patch('runner.time.monotonic',return_value=1e12):
+                with self.assertRaisesRegex(ValueError,'PREFLIGHT_EXPIRED'):
+                    preflight('probe',[],{},cache)
