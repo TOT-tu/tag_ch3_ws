@@ -1,0 +1,3 @@
+<library path="ch3_observer">
+  <class type="ch3::ObservedMPPI" base_class_type="nav2_core::Controller"/>
+</library>

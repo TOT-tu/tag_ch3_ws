@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(check_load)
+find_package(ament_cmake REQUIRED)
+find_package(nav2_mppi_controller REQUIRED)
+find_package(pluginlib REQUIRED)
+add_executable(loader loader.cpp)
+ament_target_dependencies(loader nav2_mppi_controller pluginlib)
+target_link_options(loader PRIVATE -fuse-ld=gold -Wl,--as-needed)

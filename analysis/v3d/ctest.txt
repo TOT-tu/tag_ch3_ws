@@ -1,0 +1,22 @@
+Start testing: Dec 24 13:25 UTC
+----------------------------------------------------------
+1/1 Testing: scoring
+1/1 Test: scoring
+Command: "/work/build/tag_ch3_mppi_critics/verify"
+Directory: /work/build/tag_ch3_mppi_critics
+"scoring" start time: Dec 24 13:25 UTC
+Output:
+----------------------------------------------------------
+replan continuity, gaps, parent, endpoint, takeover, pose and stream PASS
+pluginlib, progress gates, mirror, blocked and mixed paths PASS
+width, fade, margin and heading PASS
+700x30 ms median=0.662089 P95=0.747853 max=0.793738
+<end of output>
+Test time =   0.22 sec
+----------------------------------------------------------
+Test Passed.
+"scoring" end time: Dec 24 13:25 UTC
+"scoring" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 24 13:25 UTC

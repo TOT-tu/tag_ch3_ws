@@ -1,0 +1,18 @@
+--- a/config/navigation.yaml
++++ b/config/navigation.yaml
+@@ -102 +102 @@
+-      plugin: "nav2_mppi_controller::MPPIController"
++      plugin: "ch3::ObservedMPPI"
+--- a/scripts/runner.py
++++ b/scripts/runner.py
+@@ -35 +35 @@
+-    return fingerprint()+":"+sha(observer)+":"+sha(INSTALL/"tag_ch3_mppi_critics/lib/libtag_ch3_mppi_critics.so")
++    return fingerprint()+":"+sha(observer)+":"+sha(INSTALL/"tag_ch3_mppi_critics/lib/libtag_ch3_mppi_critics.so")+":"+sha(INSTALL/"tag_ch3_mppi_critics/lib/libch3_observer.so")
+--- a/scripts/plan.py
++++ b/scripts/plan.py
+@@ -9 +9 @@
+-NAV_SHA = 'f78f8c051003dec8087149295c808fb25c31017bf8776b4362589303c649d3a2'
++NAV_SHA = 'f1923c2ae3cc3638edbecebb57f0425053a93ac760838e93955365ea512e7053'
+@@ -50 +50 @@
+-            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3C_{key}_R{i}",
++            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3D_DIAG_R2_{key}_R{i}",
