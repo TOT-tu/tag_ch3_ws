@@ -1,0 +1,15 @@
+{
+  "frames": 1210,
+  "replay_checked": 1210,
+  "max_error": 4.2456655635625395e-08,
+  "min_deg": 99.70866759847637,
+  "max_deg": 103.67412116094407,
+  "sign_changes": 0,
+  "average_improving": 329.43719008264463,
+  "actual_vx_wz": [
+    9.075818106440657e-06,
+    0.047496935762157126
+  ],
+  "fraction_cancelled": 0.6421988505736417,
+  "selected": 4
+}

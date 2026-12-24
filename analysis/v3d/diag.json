@@ -1,0 +1,186 @@
+{
+  "batch": {
+    "pid": 110705,
+    "completed": [
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_DIAG_R3_T1_R1",
+        "path": "probe/CH3_V3D_DIAG_R3_T1_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_DIAG_R3_T2_R1",
+        "path": "probe/CH3_V3D_DIAG_R3_T2_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_DIAG_R3_T3_R1_P2",
+        "path": "continuation/attempts/probe/CH3_V3D_DIAG_R3_T3_R1_P2/probe/CH3_V3D_DIAG_R3_T3_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_DIAG_R3_T4_R1",
+        "path": "continuation/attempts/probe/CH3_V3D_DIAG_R3_T4_R1/probe/CH3_V3D_DIAG_R3_T4_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_DIAG_R3_T5_R1",
+        "path": "continuation/attempts/probe/CH3_V3D_DIAG_R3_T5_R1/probe/CH3_V3D_DIAG_R3_T5_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_DIAG_R3_T6_R1",
+        "path": "continuation/attempts/probe/CH3_V3D_DIAG_R3_T6_R1/probe/CH3_V3D_DIAG_R3_T6_R1"
+      },
+      {
+        "phase": "drive",
+        "attempt": "CH3_V3D_DIAG_R3_T6_R1",
+        "path": "continuation/attempts/drive/CH3_V3D_DIAG_R3_T6_R1/drive/CH3_V3D_DIAG_R3_T6_R1"
+      }
+    ],
+    "recoveries": [
+      {
+        "phase": "probe",
+        "slot": "CH3_V3D_DIAG_R3_T3_R1",
+        "failed": "CH3_V3D_DIAG_R3_T3_R1",
+        "retry": "CH3_V3D_DIAG_R3_T3_R1_P2",
+        "reason": "LIFECYCLE_TIMEOUT",
+        "timeline": "c5d21dada3a08919874f2e681eca85f91a65efc70e0f5514f56d3aa0d7e43402"
+      }
+    ],
+    "revision": "0e2fb8e2f3e8c755142f922a1eeef813eb11a14bacf5337d0356d71215919a12:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:4e7bf11712fc4ba7319a8989ad0695678d0fa2ef9a4576b909c2f5922d7a47c3:3a8a83e8756037801dcdd19ae2fb43e242ce619336102790a6417bdb37494ff6",
+    "state": "COMPLETE",
+    "updated": 1798121177.3883772,
+    "phase": "drive",
+    "current": null,
+    "drive_dir": "continuation/attempts/drive/CH3_V3D_DIAG_R3_T6_R1/drive/CH3_V3D_DIAG_R3_T6_R1",
+    "archive": {
+      "files": 47,
+      "sha256": "a98ad70c918312183337e30b6a0f0eb3691896842f17d3fe6aa646a448faceb3"
+    }
+  },
+  "metrics": {
+    "episode_id": "CH3_V3D_DIAG_R3_T6_R1",
+    "revision": "0e2fb8e2f3e8c755142f922a1eeef813eb11a14bacf5337d0356d71215919a12:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:4e7bf11712fc4ba7319a8989ad0695678d0fa2ef9a4576b909c2f5922d7a47c3:3a8a83e8756037801dcdd19ae2fb43e242ce619336102790a6417bdb37494ff6",
+    "state": "SUCCEEDED",
+    "timeout": false,
+    "success": true,
+    "sim_s": 93.41,
+    "nav_wall_s": 124.313545827,
+    "session_wall_s": 140.189273624,
+    "position_error_m": 0.020659640491463516,
+    "yaw_error_rad": 0.0998285865048025,
+    "recoveries": 5,
+    "gid": {
+      "python_count": 1545,
+      "cpp_count": 1545,
+      "matched": 1545,
+      "missing": 0,
+      "extra": 0,
+      "sequence_holes": 0,
+      "coverage": 1.0,
+      "attribution": 1.0,
+      "sources": {
+        "controller_server": 1511,
+        "behavior_server": 34
+      }
+    },
+    "deadband_count": 1301,
+    "deadband_ratio": 0.8420711974110032,
+    "angular_reversals": 4,
+    "angular_total_variation": 20.109555663797074,
+    "linear_total_variation": 2.255583071388557,
+    "source_time_nonpositive_steps": 0,
+    "distance_m": 3.1203572262931445,
+    "tf_max_gap_s": 0.14,
+    "tf_gap_over_1s_count": 0,
+    "tf_max_age_s": 0.06,
+    "tf_hz": 10.0,
+    "windows_20s": 735,
+    "stalled_windows": 645,
+    "min_clearance_bound_m": 0.10836043106406167,
+    "door_samples": 0,
+    "door_mean_abs_offset_m": null,
+    "runner_wall_s": 142.6314916429983
+  },
+  "params": {
+    "controller_server": {
+      "controller_frequency": 12.5,
+      "min_x_velocity_threshold": 0.03,
+      "min_theta_velocity_threshold": 0.05,
+      "FollowPath.plugin": "ch3::ObservedMPPI",
+      "FollowPath.critics": [
+        "ConstraintCritic",
+        "CostCritic",
+        "GoalCritic",
+        "GoalAngleCritic",
+        "PathAlignCritic",
+        "PathFollowCritic",
+        "PathAngleCritic",
+        "PreferForwardCritic",
+        "ProgressRecoveryCritic",
+        "AdaptiveClearanceCritic"
+      ],
+      "FollowPath.time_steps": 30,
+      "FollowPath.model_dt": 0.08,
+      "FollowPath.batch_size": 700,
+      "FollowPath.iteration_count": 1,
+      "FollowPath.vx_min": 0.0,
+      "FollowPath.vx_max": 0.75,
+      "FollowPath.motion_model": "DiffDrive",
+      "FollowPath.temperature": 0.3,
+      "FollowPath.ConstraintCritic.cost_weight": 4.0,
+      "FollowPath.CostCritic.cost_weight": 3.0,
+      "FollowPath.GoalCritic.cost_weight": 5.0,
+      "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+      "FollowPath.PathAlignCritic.cost_weight": 8.0,
+      "FollowPath.PathFollowCritic.cost_weight": 5.0,
+      "FollowPath.PathAngleCritic.cost_weight": 2.0,
+      "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+      "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+      "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+      "general_goal_checker.xy_goal_tolerance": 0.15,
+      "general_goal_checker.yaw_goal_tolerance": 0.12
+    },
+    "velocity_smoother": {
+      "deadband_velocity": [
+        0.03,
+        0.0,
+        0.08
+      ]
+    },
+    "local_costmap/local_costmap": {
+      "inflation_layer.inflation_radius": 0.32,
+      "inflation_layer.cost_scaling_factor": 8.0
+    },
+    "global_costmap/global_costmap": {
+      "inflation_layer.inflation_radius": 0.7,
+      "inflation_layer.cost_scaling_factor": 3.0
+    }
+  },
+  "request": {
+    "task": "T6",
+    "repeat": 1,
+    "episode_id": "CH3_V3D_DIAG_R3_T6_R1",
+    "scene": "bookstore",
+    "seed": 730061,
+    "world_pose": [
+      -3.973,
+      -4.746,
+      -1.319
+    ],
+    "z": 0.11,
+    "start": [
+      -3.973,
+      -4.746,
+      -1.319
+    ],
+    "goal": [
+      -2.256,
+      -5.365,
+      -0.166
+    ],
+    "map_file": "bookstore_world.yaml",
+    "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498"
+  }
+}

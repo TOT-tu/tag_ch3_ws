@@ -1,0 +1,13 @@
+--- a/config/navigation.yaml
++++ b/config/navigation.yaml
+@@ -135 +135 @@
+-        cost_weight: 1.0
++        cost_weight: 4.0
+--- a/scripts/plan.py
++++ b/scripts/plan.py
+@@ -9 +9 @@
+-NAV_SHA = 'f78f8c051003dec8087149295c808fb25c31017bf8776b4362589303c649d3a2'
++NAV_SHA = '1a34f5d09f5a0bf6610a783680a280392e1f9423b63a86dfcb828c6cc673a05f'
+@@ -50 +50 @@
+-            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3C_{key}_R{i}",
++            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3D_VERIFY_{key}_R{i}",

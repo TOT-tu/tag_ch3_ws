@@ -1,0 +1,177 @@
+{
+  "batch": {
+    "pid": 114645,
+    "completed": [
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_VERIFY_T1_R1",
+        "path": "continuation/attempts/probe/CH3_V3D_VERIFY_T1_R1/probe/CH3_V3D_VERIFY_T1_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_VERIFY_T2_R1",
+        "path": "continuation/attempts/probe/CH3_V3D_VERIFY_T2_R1/probe/CH3_V3D_VERIFY_T2_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_VERIFY_T3_R1",
+        "path": "continuation/attempts/probe/CH3_V3D_VERIFY_T3_R1/probe/CH3_V3D_VERIFY_T3_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_VERIFY_T4_R1",
+        "path": "continuation/attempts/probe/CH3_V3D_VERIFY_T4_R1/probe/CH3_V3D_VERIFY_T4_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_VERIFY_T5_R1",
+        "path": "continuation/attempts/probe/CH3_V3D_VERIFY_T5_R1/probe/CH3_V3D_VERIFY_T5_R1"
+      },
+      {
+        "phase": "probe",
+        "attempt": "CH3_V3D_VERIFY_T6_R1",
+        "path": "continuation/attempts/probe/CH3_V3D_VERIFY_T6_R1/probe/CH3_V3D_VERIFY_T6_R1"
+      },
+      {
+        "phase": "drive",
+        "attempt": "CH3_V3D_VERIFY_T6_R1",
+        "path": "continuation/attempts/drive/CH3_V3D_VERIFY_T6_R1/drive/CH3_V3D_VERIFY_T6_R1"
+      }
+    ],
+    "recoveries": [],
+    "revision": "561977a33ab2712980c28712f6d1e9c7fdabc1eb6bc9ae0c32ea1c2e5a896bf4:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:9584edcf94fcd892cab2376f13142c200d9f06774489962f4f6b152b70d48dde",
+    "state": "COMPLETE",
+    "updated": 1798121480.5173082,
+    "phase": "drive",
+    "current": null,
+    "drive_dir": "continuation/attempts/drive/CH3_V3D_VERIFY_T6_R1/drive/CH3_V3D_VERIFY_T6_R1",
+    "archive": {
+      "files": 46,
+      "sha256": "9a33dd37ff40eacd80c6add102577daf604ea453e98d1d7b3395e7b8df53b59c"
+    }
+  },
+  "metrics": {
+    "episode_id": "CH3_V3D_VERIFY_T6_R1",
+    "revision": "561977a33ab2712980c28712f6d1e9c7fdabc1eb6bc9ae0c32ea1c2e5a896bf4:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:9584edcf94fcd892cab2376f13142c200d9f06774489962f4f6b152b70d48dde",
+    "state": "SUCCEEDED",
+    "timeout": false,
+    "success": true,
+    "sim_s": 93.02,
+    "nav_wall_s": 125.564269716,
+    "session_wall_s": 141.079412135,
+    "position_error_m": 0.024690812915725398,
+    "yaw_error_rad": 0.05408058877219804,
+    "recoveries": 5,
+    "gid": {
+      "python_count": 1564,
+      "cpp_count": 1564,
+      "matched": 1564,
+      "missing": 0,
+      "extra": 0,
+      "sequence_holes": 0,
+      "coverage": 1.0,
+      "attribution": 1.0,
+      "sources": {
+        "controller_server": 1533,
+        "behavior_server": 31
+      }
+    },
+    "deadband_count": 894,
+    "deadband_ratio": 0.571611253196931,
+    "angular_reversals": 44,
+    "angular_total_variation": 30.930805181059988,
+    "linear_total_variation": 3.6566613281753444,
+    "source_time_nonpositive_steps": 0,
+    "distance_m": 3.157760466669954,
+    "tf_max_gap_s": 0.12,
+    "tf_gap_over_1s_count": 0,
+    "tf_max_age_s": 0.04,
+    "tf_hz": 10.0,
+    "windows_20s": 732,
+    "stalled_windows": 644,
+    "min_clearance_bound_m": 0.10825877313619335,
+    "door_samples": 0,
+    "door_mean_abs_offset_m": null,
+    "runner_wall_s": 143.63412935700035
+  },
+  "params": {
+    "controller_server": {
+      "controller_frequency": 12.5,
+      "min_x_velocity_threshold": 0.03,
+      "min_theta_velocity_threshold": 0.05,
+      "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+      "FollowPath.critics": [
+        "ConstraintCritic",
+        "CostCritic",
+        "GoalCritic",
+        "GoalAngleCritic",
+        "PathAlignCritic",
+        "PathFollowCritic",
+        "PathAngleCritic",
+        "PreferForwardCritic",
+        "ProgressRecoveryCritic",
+        "AdaptiveClearanceCritic"
+      ],
+      "FollowPath.time_steps": 30,
+      "FollowPath.model_dt": 0.08,
+      "FollowPath.batch_size": 700,
+      "FollowPath.iteration_count": 1,
+      "FollowPath.vx_min": 0.0,
+      "FollowPath.vx_max": 0.75,
+      "FollowPath.motion_model": "DiffDrive",
+      "FollowPath.temperature": 0.3,
+      "FollowPath.ConstraintCritic.cost_weight": 4.0,
+      "FollowPath.CostCritic.cost_weight": 3.0,
+      "FollowPath.GoalCritic.cost_weight": 5.0,
+      "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+      "FollowPath.PathAlignCritic.cost_weight": 8.0,
+      "FollowPath.PathFollowCritic.cost_weight": 5.0,
+      "FollowPath.PathAngleCritic.cost_weight": 2.0,
+      "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+      "FollowPath.ProgressRecoveryCritic.cost_weight": 4.0,
+      "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+      "general_goal_checker.xy_goal_tolerance": 0.15,
+      "general_goal_checker.yaw_goal_tolerance": 0.12
+    },
+    "velocity_smoother": {
+      "deadband_velocity": [
+        0.03,
+        0.0,
+        0.08
+      ]
+    },
+    "local_costmap/local_costmap": {
+      "inflation_layer.inflation_radius": 0.32,
+      "inflation_layer.cost_scaling_factor": 8.0
+    },
+    "global_costmap/global_costmap": {
+      "inflation_layer.inflation_radius": 0.7,
+      "inflation_layer.cost_scaling_factor": 3.0
+    }
+  },
+  "request": {
+    "task": "T6",
+    "repeat": 1,
+    "episode_id": "CH3_V3D_VERIFY_T6_R1",
+    "scene": "bookstore",
+    "seed": 730061,
+    "world_pose": [
+      -3.973,
+      -4.746,
+      -1.319
+    ],
+    "z": 0.11,
+    "start": [
+      -3.973,
+      -4.746,
+      -1.319
+    ],
+    "goal": [
+      -2.256,
+      -5.365,
+      -0.166
+    ],
+    "map_file": "bookstore_world.yaml",
+    "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498"
+  }
+}

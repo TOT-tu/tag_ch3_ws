@@ -5,8 +5,10 @@ import csv
 import numpy as np
 
 out=Path(__file__).resolve().parent
-base=out.parents[1]/'runs/v3d_t6_diag_r2'
-ep=base/'drive/CH3_V3D_DIAG_R2_T6_R1'
+base=out.parents[1]/'runs/v3d_t6_diag_r3'
+status=json.loads((base/'continuation/batch_status.json').read_text())
+assert status['state']=='COMPLETE'
+ep=base/status['drive_dir']
 dtype=np.dtype([('time','<f8'),('cmd','<f8',2),('row','<f4',(700,18))])
 binfile=ep/'candidates.bin'
 assert binfile.stat().st_size % dtype.itemsize == 0
@@ -37,16 +39,39 @@ def combine(w):
         limited[:,:,j]=np.clip(limited[:,:,j],prev-lim,prev+lim)
     return raw[:,:,1],limited@np.array([54,59,54,39,14,-21])/231
 # SG at index 1 uses the last three issued commands and the first six candidate means.
+# Controller reset clears SG history. Align native returns to their actual DDS records.
+import re
+commands=[json.loads(l) for l in (ep/'command_source.log').read_text().splitlines() if l.startswith('{')]
+resets=[float(v) for v in re.findall(r'\[([0-9]+\.\d+)\] \[controller_server\]: Optimizer reset',(ep/'benchmark.log').read_text())]
+lookup={(c['vx'],c['wz']):i for i,c in enumerate(commands) if c['source']=='controller_server'}
+matches=[lookup[tuple(v)] for v in cmd]
+assert np.all(np.diff(matches)>0)
+history=np.zeros((len(t),3,2))
+links=np.full((len(t),3),-1)
+by_index={j:i for i,j in enumerate(matches)}
+for i,j in enumerate(matches):
+    wall=commands[j]['source_timestamp']*1e-9
+    last=max(v for v in resets if v<wall)
+    k=2
+    for h in range(j-1,-1,-1):
+        c=commands[h]
+        if c['source_timestamp']*1e-9<=last: break
+        if c['source']!='controller_server' or (c['vx']==0 and c['wz']==0): continue
+        history[i,k]=[c['vx'],c['wz']]
+        links[i,k]=by_index.get(h,-1)
+        k-=1
+        if k<0: break
+coef=np.array([-21,14,39])/231
 def recurrent(part,actual):
     y=actual.copy()
-    mask=np.zeros(len(y),bool)
-    for i in range(3,len(y)):
-        if idx[i]-idx[i-3]==3 and t[i]-t[i-3]<.4:
-            mask[i]=True
-            y[i]=part[i]+np.array([-21,14,39])@y[i-3:i]/231
-    return y,mask
+    for i in range(len(t)):
+        h=history[i].copy()
+        changed=links[i]>=0
+        h[changed]=y[links[i,changed]]
+        y[i]=part[i]+coef@h
+    return y,np.ones(len(t),bool)
 def direct(part):
-    return part[3:]+(-21*cmd[:-3]+14*cmd[1:-2]+39*cmd[2:-1])/231
+    return part+coef@history
 def rate(x):
     return float(np.mean(x*sign>=.08))
 def records(name,table):
@@ -57,7 +82,7 @@ def records(name,table):
 w1=soft(final)
 raw1,part1=combine(w1)
 replayed,mask=recurrent(part1,cmd)
-err=np.abs(direct(part1)-cmd[3:])[mask[3:]]
+err=np.abs(direct(part1)-cmd)
 print('frames, tested, max error, beta range, sign flips',len(t),mask.sum(),err.max(),np.rad2deg(beta).min(),np.rad2deg(beta).max(),np.count_nonzero(np.diff(sign)))
 assert mask.sum()>.9*len(t) and err.max()<1e-4
 scan=[]
@@ -90,3 +115,21 @@ for i in range(len(t)):
 records('cycles.csv',details)
 print('mass without recovery',np.mean((soft(final-delta)*good).sum(1)))
 print('act_cmd',cmd.mean(0),'sg recursive max err',np.abs(replayed-cmd).max())
+# A wider hold gate changes no sign when beta never changes sides.
+assert np.all(sign==sign[0]) and np.all(np.abs(beta)<np.deg2rad(170))
+assert np.allclose(w1.sum(1),1) and np.allclose((w1*good+w1*(1-good)).sum(1),1)
+assert np.all(safe==1)
+def describe(name, cost):
+    w=soft(cost)
+    raw,part=combine(w)
+    return dict(name=name, improvement_mass=float(np.mean((w*good).sum(1))),
+                signed_raw_w=float(np.mean(sign*raw[:,1])),signed_one_w=float(np.mean(sign*(cmd+part-part1)[:,1])),
+                pass_rate=rate((cmd+part-part1)[:,1]))
+records('diagnostic_contrasts.csv',[describe('actual',final),describe('minus_recovery',final-delta),
+    describe('minus_goal_angle_offline_only',final-angle)])
+report=dict(frames=len(t),replay_checked=int(mask.sum()),max_error=float(err.max()),
+    min_deg=float(np.rad2deg(beta).min()),max_deg=float(np.rad2deg(beta).max()),
+    sign_changes=int(np.count_nonzero(np.diff(sign))),average_improving=float(good.sum(1).mean()),
+    actual_vx_wz=cmd.mean(0).tolist(), fraction_cancelled=float(-groups[3]['wz']/groups[2]['wz']),
+    selected=min(int(r['weight']) for r in scan if r['sg_pass']>=.90 and r['unsafe_mass_max']==0))
+(out/'replay.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')

@@ -15,4 +15,4 @@
 +NAV_SHA = 'f1923c2ae3cc3638edbecebb57f0425053a93ac760838e93955365ea512e7053'
 @@ -50 +50 @@
 -            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3C_{key}_R{i}",
-+            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3D_DIAG_R2_{key}_R{i}",
++            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3D_DIAG_R3_{key}_R{i}",

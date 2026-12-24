@@ -1,0 +1,34 @@
+{
+  "cycles": 1528,
+  "applied": 214,
+  "safe": 149800,
+  "total": 149800,
+  "improving": 77122,
+  "first_s": 11.73,
+  "last_s": 87.45,
+  "bursts": 37,
+  "max_length": 9,
+  "median_length": 6.0,
+  "max_pair_error_s": 0.010000000000005116,
+  "positive_on": 175,
+  "negative_on": 0,
+  "positive_off": 15,
+  "negative_off": 239,
+  "beta_deg": [
+    92.26608845579767,
+    96.3757076888473,
+    99.96823683475792
+  ],
+  "distance_m": [
+    0.21909606007,
+    0.219280316663,
+    0.219485795295
+  ],
+  "first_event": {
+    "start": 17.7,
+    "end": 18.14,
+    "first_off": 18.2,
+    "history_count": 34,
+    "last_window_dead": 27
+  }
+}

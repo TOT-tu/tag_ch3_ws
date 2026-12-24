@@ -34,6 +34,14 @@ class Recovery(TestCase):
         with patch('runner.output',return_value=ps):
             return cold(self.d,self.r)
 
+    def test_probe(self):
+        (self.d/"mode").write_text("probe")
+        (self.d/"timeline.jsonl").write_text("".join(json.dumps(x)+"\n" for x in self.tl))
+        (self.d/"benchmark.log").write_text("map_server/get_state service client: async_send_request failed")
+        with patch("runner.output",return_value=""):
+            self.assertEqual(cold(self.d,self.r,"probe"),"LIFECYCLE_TIMEOUT")
+
+
     def test_initial_timeout(self):
         self.assertEqual(self.run_gate(),'DDS_INITIAL_WAIT')
 
@@ -48,7 +56,7 @@ class Recovery(TestCase):
             self.run_gate()
 
     def test_action(self):
-        for kind in ('START_ATTEMPT','ACCEPTED','TERMINAL'):
+        for kind in ('PLAN_REQUEST','NAV_REQUEST','START_ATTEMPT','ACCEPTED','TERMINAL'):
             self.tl.insert(1,dict(kind=kind))
             with self.assertRaisesRegex(ValueError,'ACTION'):
                 self.run_gate()

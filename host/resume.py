@@ -31,11 +31,13 @@ def idle(d):
     check(shutil.disk_usage(d).free > 10*2**30, 'DISK')
 
 
-def cold(d, r):
-    check(read(d/'request.json') == r and (d/'mode').read_text()=='drive', 'REQUEST')
+def cold(d, r, mode=None):
+    v3d = mode is not None
+    mode = mode or 'drive'
+    check(read(d/'request.json') == r and mode in ('probe','drive') and (d/'mode').read_text()==mode, 'REQUEST')
     tl = rows(d/'timeline.jsonl')
     check(tl and tl[0]['kind']=='LAUNCH', 'TIMELINE')
-    check(not any(x['kind'] in ('START_ATTEMPT','ACCEPTED','TERMINAL','NAV_END',
+    check(not any(x['kind'] in ('PLAN_REQUEST','NAV_REQUEST','START_ATTEMPT','ACCEPTED','TERMINAL','NAV_END',
                                 'CANCEL_REQUEST','CANCEL_TERMINAL') for x in tl), 'ACTION')
     check(not any((d/name).exists() for name in ('params.json','path.json','terminal.json',
                                                   'result.json','metrics.json','complete')), 'ADVANCED')
@@ -68,8 +70,9 @@ def cold(d, r):
               gate['phase_results'].get('INITIAL_WAIT') is False and rounds and
               all(x['phase']=='INITIAL_WAIT' and not x['passed'] for x in rounds)
               and gate['ended_wall_time']-rounds[0]['recorded_wall_time'] >= 175
-              and 'failed to send response' in bench and 'timeout' in bench, 'NOT_COLD')
-        reason = 'DDS_INITIAL_WAIT'
+              and (v3d or ('failed to send response' in bench and 'timeout' in bench))
+              and not re.search(r'Failed to create controller|Could not load library|\[FATAL\]',bench), 'NOT_COLD')
+        reason = 'DDS_INITIAL_WAIT' if 'failed to send response' in bench else 'LIFECYCLE_TIMEOUT'
     else:
         check(gate['status']=='PASS' and 'ValueError: READINESS' in log and
               (d/'tf.jsonl').is_file() and not (d/'commands.jsonl').stat().st_size, 'NOT_COLD')
