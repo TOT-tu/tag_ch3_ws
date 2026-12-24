@@ -1,7 +1,7 @@
 # 基于通行空间与运动进展感知的改进 MPPI 局部轨迹优化方法
 正式批次按 [V2B 批次手册](docs/V2B_BATCH.md) 分阶段执行。下方历史单局示例不用于批次启动。
 
-CH3-V2A 离线交付。独立 Jazzy 点到点实验。运行使用仓库内的地图与脚本，无需挂载第二章目录。禁止与第二章批次并行运行。真实 AMCL、Nav2 规划与闭环均未实测。
+[CH3-V2B 正式基线报告](docs/v2b/README.md) · 规划 6/6，原生 MPPI 行驶 18/18。独立 Jazzy 工作区，禁止与第二章批次并行运行。
 
 ## 设计与证据
 
@@ -38,7 +38,7 @@ python3 -B "$b/scripts/persistent_lifecycle_gate.py" --self-test
 
 ## 后续实机环境中的仿真准入
 
-目前仅完成离线验证。先结束第二章任务并获得对应实测授权。桌面 robot 用户、DISPLAY=:0、XAUTHORITY、原 Jazzy 镜像和 Docker 均须可用。脚本按单容器运行，入口不编译，直接只读挂载 benchmark 包，结果在本仓 runs。首次仅做 T1 无行驶准入，人工核查地图、AMCL、TF、参数、种子、路径及进程清理。随后依次 T2–T6。下列是将来获批后单次调用示例，不含批量授权。
+以下为历史启动说明。先结束第二章任务并获得对应实测授权。桌面 robot 用户、DISPLAY=:0、XAUTHORITY、原 Jazzy 镜像和 Docker 均须可用。脚本按单容器运行，入口不编译，直接只读挂载 benchmark 包，结果在本仓 runs。首次仅做 T1 无行驶准入，人工核查地图、AMCL、TF、参数、种子、路径及进程清理。随后依次 T2–T6。下列是将来获批后单次调用示例，不含批量授权。
 
 ```bash
 bash src/tag_ch3_benchmark/scripts/build_source.sh
@@ -48,7 +48,7 @@ python3 -B src/tag_ch3_benchmark/scripts/runner.py probe T1 --authorized
 python3 -B src/tag_ch3_benchmark/scripts/runner.py drive T1 --repeat 1 --authorized
 ```
 
-probe 只请求路径。drive 重新校验并只派发一次 NavigateToPose。每种模式有独立编号目录，任一异常保留现场、暂停，不自动重跑。仅 complete 写入代表入口已走完清理流程，导航结果以 result.json 为准。出现容器残留必须人工处置。导航墙钟保护为 600 s。动态参数回读覆盖控制器核心参数、八项权重、容差、速度死区与膨胀配置，完整配置另做文件哈希。待实测核对 ROS 接口兼容性与时钟分辨率。
+probe 只请求路径。drive 重新校验并只派发一次 NavigateToPose。每种模式有独立编号目录，任一异常保留现场、暂停，不自动重跑。仅 complete 写入代表入口已走完清理流程，导航结果以 result.json 为准。出现容器残留必须人工处置。导航墙钟保护为 600 s。动态参数回读覆盖控制器核心参数、八项权重、容差、速度死区与膨胀配置，完整配置另做文件哈希。实测结果见正式基线报告。
 
 ## 第三章研究边界
 

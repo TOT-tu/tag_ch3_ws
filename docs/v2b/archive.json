@@ -1,0 +1,9 @@
+{
+  "archive": {
+    "files": 794,
+    "sha256": "81604a1d05d60193ef14b3dba88f7e9b9d8d6c401425998e48ce72eb1f2bca39"
+  },
+  "revision": "ecacbacad0bd655a9821bd711490029996f24c789de3b2180ab4a12de0d39a2d:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3",
+  "summary_sha256": "e3ca85c89f17b7a4305032f5dcc0b87f433d4732fdb0770723ca75921b749371",
+  "trials_sha256": "f4569c2ff877ea0e2dbb22af6166c2fd5b92f0d839524ebbf6f97b2200a15dd6"
+}

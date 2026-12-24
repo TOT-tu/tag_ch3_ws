@@ -24,7 +24,7 @@
   - scripts/runner.py 管理资源、会话预检、单容器和禁止覆盖。session.py 管理 AMCL 初值、种子、生命周期与清理。run_p2p.py 处理固定地图回读、TF、规划、导航和日志。
   - scripts/persistent_lifecycle_gate.py、lifecycle_gate_result.py、runtime_guards.py、nav_stall_observer.py、nav_stall_observer_bookstore_velocity_v1.json 复制自第二章 scripts/e1 或 e2。来源提交 3541721858ec3634983125e472f97f8a3d65f571，逐文件摘要及 geometry.py 裁剪函数见 [sources.json](sources.json)。
   - src/command_source.cpp 独立 rclcpp 订阅，scripts/build_source.sh 在断网镜像中以最大 2 并发构建。tests/test_offline.py 负责负例及模拟流程，tests/smoke.sh 和 jazzy_smoke.py 做断网双发布者验证。
-- .tmp/ 为本地编译、测试及回读目录。runs/ 为未来独立证据目录。两者不提交。
+- .tmp/ 为本地编译、测试及回读目录。runs/ 为独立证据目录。两者不提交。
 
 ## 冻结与新增判据
 
@@ -32,7 +32,7 @@
 - Jazzy 镜像 node.py 第 1583 行的静态注解只写单参。subscription.py 第 117–123 行通过绑定支持双参，executors.py 第 470–480 行向回调传递消息及信息。实际断网样本只有两个时间戳和两个序列号字段，Python 不可索引 publisher_gid。首次 C++ 测试取得 GID 但名称暂未发现，加入发现等待与即时重查后双来源首条消息通过。Python 先初始化端点，缺字段时写 UNKNOWN。以 C++ command_source.log 为来源证据，按时间戳、序号和速度联合比对，匹配歧义保留 UNKNOWN。无记录拒收，未知比例见 source_summary.json。合成测试不代表 Gazebo 中零丢数。
 - 先执行 README 的 build_source.sh 和 runner.py check --authorized。会话凭据有效 12 小时，镜像、代码和观察器指纹、启动 ID、桌面、认证文件路径和修改时间、显示套接字等必须匹配。无跳过选项。每局仍检查磁盘、桌面、独占和运行证据。实际 GPU 预检、24 次运行开销未实测。
 - Navfn GridBased.tolerance 为 0.50 m，作为本实验的欧氏终点偏移上限。起点仍为 0.15 m。成功路径偏移在 (0.15,0.50] m 时记录 path_check.offset_m 与 outside_arrival_radius，允许规划通过，仍向原目标导航。大于 0.50 m 时报告实值并停机。到达条件仍为 general_goal_checker 的 0.15 m 和 0.12 rad，规划成功不能算到达。
-- Persistent GetState 已覆盖 planner_server、controller_server、bt_navigator、map_server、amcl，生产回读待 V2B。新增 scripts/evidence.py 管理固定图和 TF 证据。sources.json 记录复制时的来源，生命周期脚本已有本地修改。
+- Persistent GetState 已覆盖 planner_server、controller_server、bt_navigator、map_server、amcl，正式批次已回读。新增 scripts/evidence.py 管理固定图和 TF 证据。sources.json 记录复制时的来源，生命周期脚本已有本地修改。
 
 ## 阶段交接
 
@@ -40,7 +40,7 @@
 |---|---|---|
 |V1|已完成历史分析、EDT 微基准、六任务筛选|关联支持预研，不能宣称死区为唯一原因|
 |V2A|已完成独立代码、地图及离线复核。15 项单测、生命周期自检、断网合成双发布者通过|无真实仿真。先确认第二章资源释放和授权，查 README|
-|V2B|未启动。规划 0/6，行驶 0/18|同版 probe 全过，核对 AMCL、地图、TF、终点、清理、GID 后再 drive。困难任务复现不足先审查|
+|V2B|规划 6/6，行驶 18/18 成功，归档 794 项回读通过|[报告与数据](v2b/README.md)。T6 三次复现、T4 一次，未达到两个任务各至少两次的筛查目标，先审查机理。|
 |V3|预留包，未实现|V2B 支持方法后锁公式，验证无效数据、候选无解、滞回释放、安全回退和两插件 P95 预算|
 |V4|拟 180 局，未授权|预登记任务、重复、基线和消融。按独立样本报告效果与实时开销|
 |V5|拟 72 局，未授权|V4 结束后审核组合部署及旧数据可比性，开展 2×2 联合评估|
