@@ -1,0 +1,4 @@
+<library path="tag_ch3_mppi_critics">
+  <class type="mppi::critics::ProgressRecoveryCritic" base_class_type="mppi::critics::CriticFunction"/>
+  <class type="mppi::critics::AdaptiveClearanceCritic" base_class_type="mppi::critics::CriticFunction"/>
+</library>

@@ -1,0 +1,50 @@
+#pragma once
+#include <deque>
+#include <mutex>
+#include <action_msgs/msg/goal_status_array.hpp>
+#include <nav2_mppi_controller/critic_function.hpp>
+
+namespace mppi::critics {
+using Status = action_msgs::msg::GoalStatusArray;
+using Twist = geometry_msgs::msg::Twist;
+
+struct History {
+  struct Command { double t; bool dead; };
+  std::mutex mutex;
+  std::deque<Command> commands;
+  std::array<uint8_t,16> uuid{};
+  bool executing = false;
+  unsigned epoch = 0;
+  void reset();
+  void status(const Status & msg);
+  void observe(double t, bool controller, double v, double w);
+};
+
+class ProgressRecoveryCritic : public CriticFunction {
+public:
+  void initialize() override;
+  void score(CriticData &) override;
+protected:
+  std::shared_ptr<History> history = std::make_shared<History>();
+  virtual double now() const {return clock_->now().seconds();}
+private:
+  rclcpp::Clock::SharedPtr clock_;
+  rclcpp::Subscription<Twist>::SharedPtr cmd_;
+  rclcpp::Subscription<Status>::SharedPtr status_;
+  struct Sample { double t,x,y,yaw; };
+  std::deque<Sample> poses_;
+  unsigned epoch_ = 0;
+  double gx_=0, gy_=0, until_=0;
+  int sign_=0;
+  float weight_=1;
+  bool stalled(Sample p, double gx, double gy);
+};
+
+class AdaptiveClearanceCritic : public CriticFunction {
+public:
+  void initialize() override;
+  void score(CriticData &) override;
+private:
+  float weight_=1;
+};
+}

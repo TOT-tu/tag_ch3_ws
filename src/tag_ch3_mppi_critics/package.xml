@@ -1,0 +1,16 @@
+<package format="3">
+  <name>tag_ch3_mppi_critics</name>
+  <version>0.1.0</version>
+  <description>Indoor MPPI scoring prototypes</description>
+  <maintainer email="robot@localhost.local">robot</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>nav2_mppi_controller</depend>
+  <depend>nav2_costmap_2d</depend>
+  <depend>geometry_msgs</depend>
+  <depend>action_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>pluginlib</depend>
+  <depend>libopencv-dev</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
