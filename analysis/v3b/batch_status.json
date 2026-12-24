@@ -1,0 +1,20 @@
+{
+  "pid": 89208,
+  "phase": "drive",
+  "completed": [
+    "CH3_V3B_T1_R1",
+    "CH3_V3B_T3_R1",
+    "CH3_V3B_T4_R1",
+    "CH3_V3B_T6_R1"
+  ],
+  "started": 1798114565.27343,
+  "state": "COMPLETE",
+  "updated": 1798114818.3493698,
+  "revision": "a52322cb6642e5c32d03b81101095f69c24696d9fb956127ad226e46c53c445e:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:28e8adcf32c60278fe9c6d6a2011292ab1b4cb7c430de350da901b3e61af3bd6",
+  "current": null,
+  "last": "SUCCEEDED",
+  "archive": {
+    "files": 178,
+    "sha256": "7f51c7d1a29bee50c07318b29b9a292b7a61fab1391cb5ee0a1be0cd8a48c891"
+  }
+}

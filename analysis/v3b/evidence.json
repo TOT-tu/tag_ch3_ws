@@ -1,0 +1,1160 @@
+{
+  "probe": {
+    "CH3_V3B_T1_R1": {
+      "request": {
+        "task": "T1",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T1_R1",
+        "scene": "corridor",
+        "seed": 730011,
+        "world_pose": [
+          -7.0,
+          0.0,
+          0.0
+        ],
+        "z": 0.1,
+        "start": [
+          -7.0,
+          0.0,
+          0.0
+        ],
+        "goal": [
+          7.0,
+          0.0,
+          0.0
+        ],
+        "map_file": "corridor_world.yaml",
+        "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source"
+        ]
+      },
+      "result": {
+        "state": "PLAN_PASS",
+        "points": 558,
+        "submitted": 0,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      }
+    },
+    "CH3_V3B_T2_R1": {
+      "request": {
+        "task": "T2",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T2_R1",
+        "scene": "corridor",
+        "seed": 730021,
+        "world_pose": [
+          -6.35,
+          0.3,
+          1.013
+        ],
+        "z": 0.1,
+        "start": [
+          -6.35,
+          0.3,
+          1.013
+        ],
+        "goal": [
+          -4.5,
+          4.8,
+          1.571
+        ],
+        "map_file": "corridor_world.yaml",
+        "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source"
+        ]
+      },
+      "result": {
+        "state": "PLAN_PASS",
+        "points": 200,
+        "submitted": 0,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      }
+    },
+    "CH3_V3B_T3_R1": {
+      "request": {
+        "task": "T3",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T3_R1",
+        "scene": "corridor",
+        "seed": 730031,
+        "world_pose": [
+          4.5,
+          4.8,
+          -2.062
+        ],
+        "z": 0.1,
+        "start": [
+          4.5,
+          4.8,
+          -2.062
+        ],
+        "goal": [
+          7.0,
+          0.4,
+          0.0
+        ],
+        "map_file": "corridor_world.yaml",
+        "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source"
+        ]
+      },
+      "result": {
+        "state": "PLAN_PASS",
+        "points": 217,
+        "submitted": 0,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      }
+    },
+    "CH3_V3B_T4_R1": {
+      "request": {
+        "task": "T4",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T4_R1",
+        "scene": "bookstore",
+        "seed": 730041,
+        "world_pose": [
+          -6.9,
+          -5.95,
+          0.0
+        ],
+        "z": 0.11,
+        "start": [
+          -6.9,
+          -5.95,
+          0.0
+        ],
+        "goal": [
+          5.5,
+          -5.95,
+          0.0
+        ],
+        "map_file": "bookstore_world.yaml",
+        "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source"
+        ]
+      },
+      "result": {
+        "state": "PLAN_PASS",
+        "points": 504,
+        "submitted": 0,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      }
+    },
+    "CH3_V3B_T5_R1": {
+      "request": {
+        "task": "T5",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T5_R1",
+        "scene": "bookstore",
+        "seed": 730051,
+        "world_pose": [
+          1.2,
+          -4.75,
+          0.0
+        ],
+        "z": 0.11,
+        "start": [
+          1.2,
+          -4.75,
+          0.0
+        ],
+        "goal": [
+          4.2,
+          -4.75,
+          1.571
+        ],
+        "map_file": "bookstore_world.yaml",
+        "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source"
+        ]
+      },
+      "result": {
+        "state": "PLAN_PASS",
+        "points": 170,
+        "submitted": 0,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      }
+    },
+    "CH3_V3B_T6_R1": {
+      "request": {
+        "task": "T6",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T6_R1",
+        "scene": "bookstore",
+        "seed": 730061,
+        "world_pose": [
+          -3.973,
+          -4.746,
+          -1.319
+        ],
+        "z": 0.11,
+        "start": [
+          -3.973,
+          -4.746,
+          -1.319
+        ],
+        "goal": [
+          -2.256,
+          -5.365,
+          -0.166
+        ],
+        "map_file": "bookstore_world.yaml",
+        "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source"
+        ]
+      },
+      "result": {
+        "state": "PLAN_PASS",
+        "points": 141,
+        "submitted": 0,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      }
+    }
+  },
+  "drive": {
+    "CH3_V3B_T1_R1": {
+      "request": {
+        "task": "T1",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T1_R1",
+        "scene": "corridor",
+        "seed": 730011,
+        "world_pose": [
+          -7.0,
+          0.0,
+          0.0
+        ],
+        "z": 0.1,
+        "start": [
+          -7.0,
+          0.0,
+          0.0
+        ],
+        "goal": [
+          7.0,
+          0.0,
+          0.0
+        ],
+        "map_file": "corridor_world.yaml",
+        "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source",
+          "observer"
+        ]
+      },
+      "result": {
+        "state": "SUCCEEDED",
+        "uuid": "864b95e996354a2ab64dcf5c96de3283",
+        "submitted": 1,
+        "timeout": false,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      },
+      "cycles": 247,
+      "max_history_count": 12,
+      "progress_records": 0,
+      "history_drops": 19,
+      "space_gate": []
+    },
+    "CH3_V3B_T3_R1": {
+      "request": {
+        "task": "T3",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T3_R1",
+        "scene": "corridor",
+        "seed": 730031,
+        "world_pose": [
+          4.5,
+          4.8,
+          -2.062
+        ],
+        "z": 0.1,
+        "start": [
+          4.5,
+          4.8,
+          -2.062
+        ],
+        "goal": [
+          7.0,
+          0.4,
+          0.0
+        ],
+        "map_file": "corridor_world.yaml",
+        "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source",
+          "observer"
+        ]
+      },
+      "result": {
+        "state": "SUCCEEDED",
+        "uuid": "1ac0fe0abb62433db47bf7138e1d27c5",
+        "submitted": 1,
+        "timeout": false,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      },
+      "cycles": 122,
+      "max_history_count": 12,
+      "progress_records": 0,
+      "history_drops": 9,
+      "space_gate": [
+        [
+          10850000000.0,
+          0.848037,
+          0.00114077
+        ],
+        [
+          10930000000.0,
+          0.848037,
+          0.00114077
+        ],
+        [
+          11010000000.0,
+          0.848037,
+          0.00114077
+        ],
+        [
+          11090000000.0,
+          0.848037,
+          0.00114077
+        ],
+        [
+          11170000000.0,
+          0.813826,
+          0.297898
+        ],
+        [
+          11250000000.0,
+          0.813826,
+          0.297898
+        ],
+        [
+          11330000000.0,
+          0.813826,
+          0.297898
+        ],
+        [
+          11410000000.0,
+          0.813909,
+          0.296744
+        ],
+        [
+          11490000000.0,
+          0.813909,
+          0.296744
+        ],
+        [
+          11570000000.0,
+          0.813903,
+          0.296834
+        ],
+        [
+          11650000000.0,
+          0.776665,
+          0.824616
+        ],
+        [
+          11730000000.0,
+          0.776665,
+          0.824616
+        ],
+        [
+          11810000000.0,
+          0.776665,
+          0.824616
+        ],
+        [
+          11890000000.0,
+          0.776665,
+          0.824616
+        ],
+        [
+          11970000000.0,
+          0.776665,
+          0.824616
+        ],
+        [
+          12050000000.0,
+          0.776665,
+          0.824616
+        ],
+        [
+          12130000000.0,
+          0.848182,
+          0.000979077
+        ],
+        [
+          12210000000.0,
+          0.848182,
+          0.000979077
+        ],
+        [
+          12290000000.0,
+          0.777501,
+          0.814712
+        ],
+        [
+          12370000000.0,
+          0.672679,
+          1.0
+        ],
+        [
+          12450000000.0,
+          0.626304,
+          1.0
+        ],
+        [
+          12530000000.0,
+          0.61015,
+          1.0
+        ],
+        [
+          12610000000.0,
+          0.640236,
+          1.0
+        ]
+      ]
+    },
+    "CH3_V3B_T4_R1": {
+      "request": {
+        "task": "T4",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T4_R1",
+        "scene": "bookstore",
+        "seed": 730041,
+        "world_pose": [
+          -6.9,
+          -5.95,
+          0.0
+        ],
+        "z": 0.11,
+        "start": [
+          -6.9,
+          -5.95,
+          0.0
+        ],
+        "goal": [
+          5.5,
+          -5.95,
+          0.0
+        ],
+        "map_file": "bookstore_world.yaml",
+        "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source",
+          "observer"
+        ]
+      },
+      "result": {
+        "state": "SUCCEEDED",
+        "uuid": "823144cb40ac4f819bcc6e6990c4a4dc",
+        "submitted": 1,
+        "timeout": false,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      },
+      "cycles": 282,
+      "max_history_count": 12,
+      "progress_records": 0,
+      "history_drops": 21,
+      "space_gate": []
+    },
+    "CH3_V3B_T6_R1": {
+      "request": {
+        "task": "T6",
+        "repeat": 1,
+        "episode_id": "CH3_V3B_T6_R1",
+        "scene": "bookstore",
+        "seed": 730061,
+        "world_pose": [
+          -3.973,
+          -4.746,
+          -1.319
+        ],
+        "z": 0.11,
+        "start": [
+          -3.973,
+          -4.746,
+          -1.319
+        ],
+        "goal": [
+          -2.256,
+          -5.365,
+          -0.166
+        ],
+        "map_file": "bookstore_world.yaml",
+        "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498"
+      },
+      "params": {
+        "controller_server": {
+          "controller_frequency": 12.5,
+          "min_x_velocity_threshold": 0.03,
+          "min_theta_velocity_threshold": 0.05,
+          "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+          "FollowPath.critics": [
+            "ConstraintCritic",
+            "CostCritic",
+            "GoalCritic",
+            "GoalAngleCritic",
+            "PathAlignCritic",
+            "PathFollowCritic",
+            "PathAngleCritic",
+            "PreferForwardCritic",
+            "ProgressRecoveryCritic",
+            "AdaptiveClearanceCritic"
+          ],
+          "FollowPath.time_steps": 30,
+          "FollowPath.model_dt": 0.08,
+          "FollowPath.batch_size": 700,
+          "FollowPath.iteration_count": 1,
+          "FollowPath.vx_min": 0.0,
+          "FollowPath.vx_max": 0.75,
+          "FollowPath.motion_model": "DiffDrive",
+          "FollowPath.temperature": 0.3,
+          "FollowPath.ConstraintCritic.cost_weight": 4.0,
+          "FollowPath.CostCritic.cost_weight": 3.0,
+          "FollowPath.GoalCritic.cost_weight": 5.0,
+          "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+          "FollowPath.PathAlignCritic.cost_weight": 8.0,
+          "FollowPath.PathFollowCritic.cost_weight": 5.0,
+          "FollowPath.PathAngleCritic.cost_weight": 2.0,
+          "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+          "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+          "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+          "general_goal_checker.xy_goal_tolerance": 0.15,
+          "general_goal_checker.yaw_goal_tolerance": 0.12
+        },
+        "velocity_smoother": {
+          "deadband_velocity": [
+            0.03,
+            0.0,
+            0.08
+          ]
+        },
+        "local_costmap/local_costmap": {
+          "inflation_layer.inflation_radius": 0.32,
+          "inflation_layer.cost_scaling_factor": 8.0
+        },
+        "global_costmap/global_costmap": {
+          "inflation_layer.inflation_radius": 0.7,
+          "inflation_layer.cost_scaling_factor": 3.0
+        }
+      },
+      "lifecycle": "PASS",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source",
+          "observer"
+        ]
+      },
+      "result": {
+        "state": "SUCCEEDED",
+        "uuid": "070b43d515584eb99f2ef47a675947ef",
+        "submitted": 1,
+        "timeout": false,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      },
+      "cycles": 1489,
+      "max_history_count": 12,
+      "progress_records": 0,
+      "history_drops": 119,
+      "space_gate": []
+    }
+  }
+}
