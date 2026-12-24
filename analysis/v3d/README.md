@@ -12,3 +12,6 @@
 
 ### 启动前检查点
 IN_PROGRESS。断网复现及修复后的插件顺序加载 PASS，CTest PASS。扫描脚本通过对称正负转向合成数据检查（初始测试夹具分隔符错误已纠正）。真实诊断、权重选择和验证 NOT_RUN，等待准入恢复授权。合成数据不用于选权。
+
+### 受控恢复记录
+[CH3_V3D_DIAG_R2_T1_R1](startup_hold.json) 保留 HOLD。真实环境已加载十项 Critic 并完成 MPPI 配置。smoother_server/change_state 回包超时，Persistent GetState 0/180 通过。未发送规划、导航目标。SIGINT、SIGTERM 后 lifecycle_manager_navigation 仍存活，PID 253 经 PIDFD SIGKILL 清空。benchmark 退出 -15，empty=true，容器已移除，保留 CLEANUP_FAILED。没有用于标定的真实候选。

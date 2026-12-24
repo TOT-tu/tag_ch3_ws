@@ -1,0 +1,124 @@
+{
+  "task": "CH3_V3D_DIAG_R2_T1_R1",
+  "state": "HOLD",
+  "drive_started": false,
+  "container_removed": true,
+  "rounds": 180,
+  "passed": 0,
+  "final_states": {
+    "/amcl": "active",
+    "/bt_navigator": "unconfigured",
+    "/controller_server": "inactive",
+    "/map_server": "active",
+    "/planner_server": "unconfigured"
+  },
+  "events": [
+    {
+      "kind": "LAUNCH",
+      "role": "benchmark"
+    },
+    {
+      "kind": "BEFORE",
+      "role": "benchmark",
+      "action": "SIGINT"
+    },
+    {
+      "kind": "PINNED",
+      "role": "benchmark"
+    },
+    {
+      "kind": "BRIDGE_SIGINT",
+      "role": "benchmark"
+    },
+    {
+      "kind": "BRIDGE_EXITED",
+      "role": "benchmark"
+    },
+    {
+      "kind": "AFTER",
+      "role": "benchmark",
+      "action": "SIGINT",
+      "result": "SENT"
+    },
+    {
+      "kind": "GRACE_EXPIRED",
+      "role": "benchmark",
+      "action": "SIGINT"
+    },
+    {
+      "kind": "BEFORE",
+      "role": "benchmark",
+      "action": "SIGTERM"
+    },
+    {
+      "kind": "AFTER",
+      "role": "benchmark",
+      "action": "SIGTERM",
+      "result": "SENT"
+    },
+    {
+      "kind": "GRACE_EXPIRED",
+      "role": "benchmark",
+      "action": "SIGTERM"
+    },
+    {
+      "kind": "BEFORE",
+      "role": "benchmark",
+      "action": "SIGKILL"
+    },
+    {
+      "kind": "LEADER_GONE",
+      "role": "benchmark",
+      "action": "SIGKILL"
+    },
+    {
+      "kind": "PIDFD_SENT",
+      "role": "benchmark",
+      "action": "SIGKILL"
+    },
+    {
+      "kind": "DRAINED",
+      "role": "benchmark",
+      "action": "SIGKILL"
+    },
+    {
+      "kind": "REAP",
+      "role": "benchmark",
+      "code": -15,
+      "empty": true
+    }
+  ],
+  "cleanup": {
+    "failed": [
+      [
+        "benchmark",
+        "ValueError('CLEANUP')"
+      ]
+    ],
+    "roles": [
+      "benchmark"
+    ]
+  },
+  "messages": [
+    "[INFO] [lifecycle_manager-21]: process started with pid [253]",
+    "[controller_server-11] [INFO] [1798118869.342034239] [controller_server]: Critic loaded : mppi::critics::ConstraintCritic",
+    "[controller_server-11] [INFO] [1798118869.343965617] [controller_server]: Critic loaded : mppi::critics::CostCritic",
+    "[controller_server-11] [INFO] [1798118869.344828431] [controller_server]: Critic loaded : mppi::critics::GoalCritic",
+    "[controller_server-11] [INFO] [1798118869.345838539] [controller_server]: Critic loaded : mppi::critics::GoalAngleCritic",
+    "[controller_server-11] [INFO] [1798118869.347542864] [controller_server]: Critic loaded : mppi::critics::PathAlignCritic",
+    "[controller_server-11] [INFO] [1798118869.348686019] [controller_server]: Critic loaded : mppi::critics::PathFollowCritic",
+    "[controller_server-11] [INFO] [1798118869.350454598] [controller_server]: Critic loaded : mppi::critics::PathAngleCritic",
+    "[controller_server-11] [INFO] [1798118869.351614235] [controller_server]: Critic loaded : mppi::critics::PreferForwardCritic",
+    "[controller_server-11] [INFO] [1798118869.367630483] [controller_server]: Critic loaded : mppi::critics::ProgressRecoveryCritic",
+    "[controller_server-11] [INFO] [1798118869.368214772] [controller_server]: Critic loaded : mppi::critics::AdaptiveClearanceCritic",
+    "[controller_server-11] [INFO] [1798118869.375918704] [MPPIController]: Configured MPPI Controller: FollowPath",
+    "[smoother_server-12] [WARN] [1798118869.526922957] [smoother_server.rclcpp]: failed to send response to /smoother_server/change_state (timeout): client will not receive response, at ./src/rmw_response.cpp:153, at ./src/rcl/service.c:400"
+  ],
+  "sha256": {
+    "benchmark.log": "0775402aaeb7861ae53cca91f7d12ed56a8bf31779c22a71672a026fcaea1d36",
+    "timeline.jsonl": "e6549dd83f02dc3510385eacbd3042a6a9e95eb22fe7fdae39b72e01f4895bdb",
+    "cleanup.json": "de0592463a14b52d5c8f6aabbced8757cf726ef48072cfb8ae7e7502ab064f31",
+    "gate.json": "7e55ddd3f9835499bd498e1c13f82e03e018a1587badbe1a12c7741c9ff1bb05",
+    "request.json": "1b169d1c9bb72e7e3cabebe8c7502585c607fd2ec37f10dda0a17328b64b7420"
+  }
+}
