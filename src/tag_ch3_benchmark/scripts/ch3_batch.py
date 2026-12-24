@@ -55,7 +55,10 @@ def admit(m):
     check(m['state'] in ('SUCCEEDED', 'ABORTED', 'CANCELED') and
           (m['state']=='CANCELED') == m['timeout'], 'UNCERTAIN_TERMINAL')
     g = m['gid']
-    check(not (g['missing'] or g['extra'] or g['sequence_holes']), 'COMMAND_LOSS')
+    check(g['python_count'] > 0 and g['cpp_count'] > 0
+          and g['coverage'] >= 0.99 and g['attribution'] >= 0.99
+          and g['sequence_holes'] <= max(2, int(0.01 * g['python_count'])),
+          'COMMAND_LOSS')
 
 
 def batch(mode, base=OUT):

@@ -10,7 +10,7 @@ from pathlib import Path
 from plan import ROOT, check, jobs, sha
 
 IMAGE='sha256:8a4fb7bc31bc7ea81893e34e5d979acd02bf8f220ed95f17c56500242c2a1e59'
-OUT=ROOT.parents[1]/'runs'/'baseline_v2b'
+OUT=ROOT.parents[1]/'runs'/'baseline_v2b_formal'
 SETUP="""set -e
 source /opt/ros/jazzy/setup.bash
 source /opt/benchmark_ws/install/setup.bash

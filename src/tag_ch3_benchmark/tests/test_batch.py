@@ -110,6 +110,25 @@ class Harden(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse('{"a":NaN}')
 
+    def loss_sample(self, lost):
+        py = [dict(sequence=i, source_timestamp=i, vx=.5, wz=0., gid='g',
+                   source='controller_server') for i in range(1, 101)]
+        return channels(py, py[:40] + py[40+lost:])
+
+    def test_one_loss_allowed(self):
+        g = self.loss_sample(1)
+        self.assertEqual((g['coverage'], g['missing'], g['sequence_holes']), (.99, 1, 1))
+        batch.admit(dict(state='SUCCEEDED', timeout=False, gid=g))
+
+    def test_loss_hold(self):
+        g = self.loss_sample(2)
+        self.assertEqual((g['coverage'], g['attribution'], g['sequence_holes']), (.98, 1, 2))
+        for changes in ({}, {'coverage': 1, 'attribution': .989},
+                        {'coverage': 1, 'sequence_holes': 3},
+                        {'coverage': 1, 'cpp_count': 0}, {'coverage': 1, 'python_count': 0}):
+            with self.assertRaisesRegex(ValueError, 'COMMAND_LOSS'):
+                batch.admit(dict(state='SUCCEEDED', timeout=False, gid={**g, **changes}))
+
     def test_serial(self):
         manifest = jobs()[:3]
         def invoke(mode, r, log):
@@ -122,7 +141,7 @@ class Harden(unittest.TestCase):
         def audit(d, r, rev):
             state = parse((d/'result.json').read_text())['state']
             return dict(state=state, timeout=state=='CANCELED', success=state=='SUCCEEDED',
-                        gid=dict(missing=0, extra=0, sequence_holes=0))
+                        gid=self.loss_sample(1))
         with (patch.object(batch,'jobs',return_value=manifest),
               patch.object(batch,'invoke',side_effect=invoke),
               patch.object(batch,'qualified'), patch.object(batch,'audit',side_effect=audit),
