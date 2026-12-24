@@ -51,7 +51,11 @@ class AdaptiveClearanceCritic : public CriticFunction {
 public:
   void initialize() override;
   void score(CriticData &) override;
+protected:
+  struct Section { double x,y,dx,dy,width; };
+  std::optional<Section> throat_;
 private:
   float weight_=1;
+  rclcpp::Clock::SharedPtr trace_clock_;
 };
 }

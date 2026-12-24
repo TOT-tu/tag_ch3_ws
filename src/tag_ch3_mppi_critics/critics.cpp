@@ -262,9 +262,11 @@ void ProgressRecoveryCritic::score(CriticData & d) {
 
 void AdaptiveClearanceCritic::initialize() {
   parameters_handler_->getParamGetter(name_)(weight_,"cost_weight",1.f);
+  if (std::getenv("CH3_TRACE_PROGRESS")) trace_clock_=parent_.lock()->get_clock();
 }
 
 void AdaptiveClearanceCritic::score(CriticData & d) {
+  throat_.reset();
   if (!enabled_ || d.fail_flag || !costmap_ || weight_<=0) return;
   auto & path=d.path;
   auto & tr=d.trajectories;
@@ -273,50 +275,94 @@ void AdaptiveClearanceCritic::score(CriticData & d) {
   auto & m=*costmap_;
   const double res=m.getResolution();
   const auto & pos=d.state.pose.pose.position;
-  for (size_t k=0;k+1<path.x.size();++k) {
-    double x=path.x(k),y=path.y(k);
-    if (std::hypot(x-pos.x,y-pos.y)>1.) continue;
-    size_t end=std::min(k+4,path.x.size()-1);
-    double dx=path.x(end)-x,dy=path.y(end)-y,len=std::hypot(dx,dy);
-    if (len<1e-5) continue;
-    dx/=len; dy/=len;
-    if ((x-pos.x)*dx+(y-pos.y)*dy<-.2) continue;
-    auto edge=[&](int side) {
+  struct Point {double x,y;};
+  const size_t n=path.x.size();
+  auto distance=[&](size_t i,size_t j) {
+    return std::hypot(path.x(i)-path.x(j),path.y(i)-path.y(j));
+  };
+  // Use a centred metric chord to seed the search, independent of path density.
+  size_t nearest=0;
+  for (size_t i=1;i<n;++i)
+    if (sq(path.x(i)-pos.x)+sq(path.y(i)-pos.y) <
+        sq(path.x(nearest)-pos.x)+sq(path.y(nearest)-pos.y)) nearest=i;
+  double ahead=std::hypot(path.x(nearest)-pos.x,path.y(nearest)-pos.y);
+  for (size_t k=nearest;k<n;++k) {
+    if (k>nearest) ahead+=distance(k,k-1);
+    if (ahead>1.+1e-6) break;
+    size_t lo=k,hi=k;
+    while (lo && distance(lo,k)<.30) --lo;
+    while (hi+1<n && distance(hi,k)<.30) ++hi;
+    if (distance(lo,hi)<res) continue;
+    const double heading=std::atan2(path.y(hi)-path.y(lo),path.x(hi)-path.x(lo));
+    // Start at the centre of the traversed cell so a sub-cell offset
+    // cannot split the two rays across opposite faces of a thin jamb.
+    unsigned col,row;
+    if (!m.worldToMap(path.x(k),path.y(k),col,row)) continue;
+    double px,py;
+    m.mapToWorld(col,row,px,py);
+    auto hit=[&](double nx,double ny)->std::optional<Point> {
       for (double r=0;r<.86;r+=res/2) {
         unsigned i,j;
-        if (!m.worldToMap(x-side*r*dy,y+side*r*dx,i,j)) break;
+        if (!m.worldToMap(px+r*nx,py+r*ny,i,j)) break;
         auto c=m.getCost(i,j);
         if (c==255) break;
         if (c==254) {
-          double a,b;
-          m.mapToWorld(i,j,a,b);
-          return side*((b-y)*dx-(a-x)*dy)-.5*res*(std::abs(dx)+std::abs(dy));
+          Point b;
+          m.mapToWorld(i,j,b.x,b.y);
+          return b;
         }
       }
-      return -1.;
+      return {};
     };
-    double l=edge(1),r=edge(-1),w=l+r;
-    if (l<=0 || r<=0 || w>=.85-1e-8) continue;
-    const double z=std::clamp((.85-w)/.1,0.,1.);
-    const double gate=z*z*(3-2*z), angle=std::atan2(dy,dx);
-    Field field(m);
-    for (size_t i=0;i<d.costs.size();++i) {
-      double total=0,margin=0;
-      for (size_t j=0;j<tr.x.shape()[1];j+=3) {
-        double a=tr.x(i,j)-x,b=tr.y(i,j)-y;
-        double along=a*dx+b*dy;
-        if (along< -1. || along>.35) continue;
-        double factor=along<0 ? 1+along : 1-along/.35;
-        double offset=std::abs(b*dx-a*dy-(l-r)/2);
-        double heading=wrap(tr.yaws(i,j)-angle);
-        double lateral=.20*std::abs(std::cos(heading))+.23*std::abs(std::sin(heading));
-        total+=factor*(sq(std::max(0.,offset-res/2)/(w/2))+1-std::cos(heading));
-        double gap=field.at(a+x,b+y)-res/2-lateral;
-        margin=std::max(margin,factor*sq(std::max(0.,.08-gap)/.08));
-      }
-      d.costs(i)+=weight_*gate*(total/((tr.x.shape()[1]+2)/3)+margin);
+    // A thin doorway can be missed by the path normal on a bend. Find
+    // opposing jambs, then verify the normal through the path sample.
+    for (int step=-8;step<=8;++step) {
+      double angle=heading+step*M_PI/36;
+      auto left=hit(-std::sin(angle),std::cos(angle));
+      if (!left) continue;
+      auto right=hit(std::sin(angle),-std::cos(angle));
+      if (!right) continue;
+      double nx=left->x-right->x,ny=left->y-right->y;
+      const double span=std::hypot(nx,ny);
+      if (span<=res) continue;
+      nx/=span; ny/=span;
+      if (ny*std::cos(heading)-nx*std::sin(heading)<std::cos(M_PI/4)) continue;
+      auto l=hit(nx,ny),r=hit(-nx,-ny);
+      if (!l || !r) continue;
+      double ax=l->x-r->x,ay=l->y-r->y;
+      if (std::abs(ax*ny-ay*nx)>res/2) continue;
+      double w=ax*nx+ay*ny-res*(std::abs(nx)+std::abs(ny));
+      if (w<=0 || w>=.85-1e-8 || (throat_ && w>=throat_->width-1e-8)) continue;
+      throat_=Section{(l->x+r->x)/2,(l->y+r->y)/2,ny,-nx,w};
     }
-    return;
+  }
+  if (trace_clock_) {
+    static std::ofstream out("/episode/throat.csv",std::ios::app);
+    const auto q=throat_.value_or(Section{});
+    out.precision(12);
+    out<<trace_clock_->now().seconds()<<","<<pos.x<<","<<pos.y<<","<<q.x<<","<<q.y
+       <<","<<q.width<<","<<std::atan2(q.dy,q.dx)<<std::endl;
+  }
+  if (!throat_) return;
+  const auto [x,y,dx,dy,w]=*throat_;
+  const double z=std::clamp((.85-w)/.1,0.,1.);
+  const double gate=z*z*(3-2*z), angle=std::atan2(dy,dx);
+  Field field(m);
+  for (size_t i=0;i<d.costs.size();++i) {
+    double total=0,margin=0;
+    for (size_t j=0;j<tr.x.shape()[1];j+=3) {
+      double a=tr.x(i,j)-x,b=tr.y(i,j)-y;
+      double along=a*dx+b*dy;
+      if (along< -1. || along>.35) continue;
+      double factor=along<0 ? 1+along : 1-along/.35;
+      double offset=std::abs(b*dx-a*dy);
+      double heading=wrap(tr.yaws(i,j)-angle);
+      double lateral=.20*std::abs(std::cos(heading))+.23*std::abs(std::sin(heading));
+      total+=factor*(sq(std::max(0.,offset-res/2)/(w/2))+1-std::cos(heading));
+      double gap=field.at(a+x,b+y)-res/2-lateral;
+      margin=std::max(margin,factor*sq(std::max(0.,.08-gap)/.08));
+    }
+    d.costs(i)+=weight_*gate*(total/((tr.x.shape()[1]+2)/3)+margin);
   }
 }
 }

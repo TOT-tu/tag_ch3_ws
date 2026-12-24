@@ -1,4 +1,4 @@
-"""One V3D or V3E stage. Physical retry IDs are separate from the immutable slot request."""
+"""One isolated V3 smoke stage. Physical retry IDs are separate from the immutable slot request."""
 import fcntl
 import json
 import os
@@ -10,7 +10,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 base = ROOT/'runs'/sys.argv[1]
-if sys.argv[1] not in ("v3d_t6_diag_r3","v3d_t6_verify","v3e_t6_verify") or base.resolve()!=base:
+if sys.argv[1] not in ("v3d_t6_diag_r3","v3d_t6_verify","v3e_t6_verify","v3f_joint_smoke") or base.resolve()!=base:
     raise SystemExit("SCOPE")
 sys.path.insert(0,str(base/'overlay/src/tag_ch3_benchmark/scripts'))
 import runner
@@ -24,8 +24,11 @@ def main():
     diag=base.name.endswith('_r3')
     rev=runner.current_revision(OBSERVER)
     probes=jobs(mode='probe')[:6]
-    drive,=[r for r in jobs() if r['task']=='T6' and r['repeat']==1]
-    check(drive['seed']==730061 and not (base/'drive').exists(), 'SLOT')
+    joint=base.name=='v3f_joint_smoke'
+    tasks=['T1','T3','T4','T6'] if joint else ['T6']
+    drives=[r for r in jobs() if r['task'] in tasks and r['repeat']==1]
+    check([(r['task'],r['seed']) for r in drives]==[(k,730001+10*int(k[1])) for k in tasks]
+          and not (base/'drive').exists(), 'SLOT')
     if diag:
         old=read(base/'batch_status.json')
         check(old['revision']==rev and old['state']=='HOLD' and
@@ -52,7 +55,7 @@ def main():
         runner.OUT=work
         update('RUNNING',phase='check')
         runner.run('check',None)
-        for mode,slots in [('probe',probes),('drive',[drive])]:
+        for mode,slots in [('probe',probes),('drive',drives)]:
             for i,r in enumerate(slots):
                 ep=r['episode_id']
                 for n in (1,2,3):
@@ -99,11 +102,14 @@ def main():
                         check(m==audit(folder,r,rev),'METRIC_DRIFT')
                         write(folder/'metrics.json',dict(m,runner_wall_s=elapsed))
                         update('VERIFYING',drive_dir=str(folder.relative_to(base)))
-                        status['archive']=pack(folder,work/'drive.zip')
+                        if joint:
+                            status.setdefault('archives',{})[ep]=pack(folder,work/(ep+'.zip'))
+                        else:
+                            status['archive']=pack(folder,work/'drive.zip')
                     status['completed'].append(dict(phase=mode,attempt=name,path=str(folder.relative_to(base))))
                     break
             runner.qualified(work,rev)
-        check(len(status['completed'])==7 and runner.current_revision(OBSERVER)==rev,'FINAL')
+        check(len(status['completed'])==len(probes)+len(drives) and runner.current_revision(OBSERVER)==rev,'FINAL')
         update('COMPLETE',current=None)
     except BaseException as exc:
         update('HOLD',error=repr(exc))

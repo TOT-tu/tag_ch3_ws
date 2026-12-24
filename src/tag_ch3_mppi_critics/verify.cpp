@@ -43,6 +43,7 @@ struct Recovery : ProgressRecoveryCritic {
   }
 };
 struct Space : AdaptiveClearanceCritic {
+  const auto & selected() const {return throat_;}
   Space(Map & m) {costmap_=&m; enabled_=true;}
 };
 int main() {
@@ -247,6 +248,26 @@ int main() {
   door(10); assess();
   assert(costs(0)>0);
   std::cout<<"width, fade, margin and heading PASS"<<std::endl;
+  // The first 80 cm opening is followed by a 70 cm throat. A forward
+  // 20 cm path chord at the throat points diagonally across the jamb.
+  door(14);
+  for (unsigned j=0;j<120;++j)
+    if (j<52 || j>=68) map.setCost(66,j,254);
+  for (int i=15;i<=20;++i) path.y(i)=(i-15)*.03;
+  assess();
+  assert(space.selected());
+  auto q=*space.selected();
+  std::cout<<"throat x="<<q.x<<" width="<<q.width<<" dy="<<q.dy<<std::endl;
+  assert(std::abs(q.x-.775)<1e-6 && std::abs(q.width-.70)<1e-6);
+  assert(std::abs(q.dy)<1e-6 && q.dx>.999 && costs(0)<costs(1));
+  for (int i=15;i<=20;++i) path.y(i)=-path.y(i);
+  assess();
+  assert(space.selected() && std::abs(space.selected()->dy)<1e-6);
+  for (int i=15;i<=20;++i) path.y(i)=0;
+  for (unsigned j=0;j<120;++j) map.setCost(75,j,0);
+  assess();
+  assert(space.selected() && std::abs(space.selected()->width-.8)<1e-6);
+  std::cout<<"oblique path, minimum section and stable normal PASS"<<std::endl;
   door(14);
   goal.position.x=-.2; goal.position.y=.2;
   warm();
