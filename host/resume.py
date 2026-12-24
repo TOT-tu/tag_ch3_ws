@@ -31,6 +31,22 @@ def idle(d):
     check(shutil.disk_usage(d).free > 10*2**30, 'DISK')
 
 
+def startup_fatal(bench, deadline):
+    """Only the image publisher teardown after its own shutdown signal is benign."""
+    if 'Failed to create controller' in bench or 'Could not load library' in bench:
+        return True
+    signals = {}
+    for line in bench.splitlines():
+        sig = re.fullmatch(r'\[(image_bridge-\d+)\] \[INFO\] \[([\d.]+)\] \[rclcpp\]: signal_handler\(SIGINT/SIGTERM\)',line)
+        if sig and float(sig[2]) > deadline:
+            signals[sig[1]] = float(sig[2])
+        if '[FATAL]' in line:
+            hit = re.fullmatch(r'\[(image_bridge-\d+)\] \[FATAL\] \[([\d.]+)\] \[ros_gz_image\]: Call to publish\(\) on an invalid image_transport::Publisher',line)
+            if not hit or not signals.get(hit[1],float('inf')) < float(hit[2]):
+                return True
+    return False
+
+
 def cold(d, r, mode=None):
     v3d = mode is not None
     mode = mode or 'drive'
@@ -71,7 +87,7 @@ def cold(d, r, mode=None):
               all(x['phase']=='INITIAL_WAIT' and not x['passed'] for x in rounds)
               and gate['ended_wall_time']-rounds[0]['recorded_wall_time'] >= 175
               and (v3d or ('failed to send response' in bench and 'timeout' in bench))
-              and not re.search(r'Failed to create controller|Could not load library|\[FATAL\]',bench), 'NOT_COLD')
+              and not startup_fatal(bench,gate['ended_wall_time'] if v3d else float('inf')), 'NOT_COLD')
         reason = 'DDS_INITIAL_WAIT' if 'failed to send response' in bench else 'LIFECYCLE_TIMEOUT'
     else:
         check(gate['status']=='PASS' and 'ValueError: READINESS' in log and

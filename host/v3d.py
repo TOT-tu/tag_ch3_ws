@@ -1,4 +1,4 @@
-"""One V3D stage. Physical retry IDs are separate from the immutable slot request."""
+"""One V3D or V3E stage. Physical retry IDs are separate from the immutable slot request."""
 import fcntl
 import json
 import os
@@ -10,7 +10,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 base = ROOT/'runs'/sys.argv[1]
-assert base.name in ('v3d_t6_diag_r3','v3d_t6_verify') and base.resolve()==base
+if sys.argv[1] not in ("v3d_t6_diag_r3","v3d_t6_verify","v3e_t6_verify") or base.resolve()!=base:
+    raise SystemExit("SCOPE")
 sys.path.insert(0,str(base/'overlay/src/tag_ch3_benchmark/scripts'))
 import runner
 from ch3_batch import OBSERVER, pack, write, admit
@@ -31,6 +32,15 @@ def main():
               old['completed']==[r['episode_id'] for r in probes[:2]] and
               old['current']==probes[2]['episode_id'],'PREFIX')
     work=base/'continuation'
+    resume=base.name=='v3e_t6_verify' and work.exists()
+    if resume:
+        old=read(work/'batch_status.json')
+        check(old['revision']==rev and old['state']=='HOLD' and old['phase']=='probe'
+              and not old['recoveries'] and old['current']==probes[5]['episode_id']
+              and [x['attempt'] for x in old['completed']]==[r['episode_id'] for r in probes[:5]]
+              and not (work/'attempts/drive').exists(), 'PREFIX')
+        prior_root=work/'attempts/probe'
+        work=base/'resumed'
     work.mkdir()
     (work/'probe').mkdir()
     status=dict(pid=os.getpid(),completed=[],recoveries=[],revision=rev)
@@ -50,7 +60,10 @@ def main():
                     update('RUNNING',phase=mode,current=name)
                     check(runner.current_revision(OBSERVER)==rev,'DRIFT')
                     prior=diag and mode=='probe' and i<3 and n==1
-                    if prior:
+                    if resume and mode=='probe' and n==1:
+                        folder=prior_root/ep/mode/ep
+                        check(folder.exists() and (folder/'complete').exists()==(i<5),'PREFIX')
+                    elif prior:
                         folder=base/mode/ep
                         check(folder.exists() and (folder/'complete').exists()==(i<2),'PREFIX')
                     else:

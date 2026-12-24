@@ -69,11 +69,23 @@ struct Field {
 };
 }
 
-void History::reset() {commands.clear(); ++epoch;}
+void History::event(double t,const char * state,const char * reason) const {
+  if (!trace) return;
+  static std::ofstream out("/episode/recovery_events.csv",std::ios::app);
+  out.precision(12);
+  out<<t<<","<<state<<","<<reason<<","<<direction<<","<<t-entered<<std::endl;
+}
+
+void History::reset(double t,const char * reason) {
+  if (direction) event(t,"EXIT",reason);
+  direction=0;
+  commands.clear();
+  ++epoch;
+}
 // FollowPath is replaced at every replan. Only the parent goal owns the window.
 void History::expire(double t) {
   if (inactive_since && (t < *inactive_since || t-*inactive_since > .25)) {
-    reset();
+    reset(t,"FOLLOW_GAP");
     inactive_since.reset();
   }
 }
@@ -87,7 +99,8 @@ void History::status(const Status & msg, double t, bool navigation) {
     active=&s;
   }
   if (navigation) {
-    if (!active || !navigating || uuid!=active->goal_info.goal_id.uuid) reset();
+    if (!active || !navigating || uuid!=active->goal_info.goal_id.uuid)
+      reset(t,active?"GOAL_CHANGED":"NAV_INACTIVE");
     navigating=active!=nullptr;
     if (active) uuid=active->goal_info.goal_id.uuid;
     return;
@@ -100,9 +113,9 @@ void History::status(const Status & msg, double t, bool navigation) {
 void History::observe(double t,bool controller,double v,double w) {
   std::lock_guard lock(mutex);
   expire(t);
-  if (!controller || !navigating) {reset(); return;}
+  if (!controller || !navigating) {reset(t,controller?"NAV_INACTIVE":"NON_CONTROLLER"); return;}
   if (!executing) return;
-  if (!commands.empty() && (t<commands.back().t || t-commands.back().t>.25)) reset();
+  if (!commands.empty() && (t<commands.back().t || t-commands.back().t>.25)) reset(t,"COMMAND_GAP");
   commands.push_back({t,(v!=0 || w!=0) && std::abs(v)<.03 && std::abs(w)<.08});
   while (commands.size()>1 && commands[1].t<=t-2.) commands.pop_front();
 }
@@ -111,6 +124,7 @@ void ProgressRecoveryCritic::initialize() {
   auto node=parent_.lock();
   clock_=node->get_clock();
   trace_=std::getenv("CH3_TRACE_PROGRESS")!=nullptr;
+  history->trace=trace_;
   parameters_handler_->getParamGetter(name_)(weight_,"cost_weight",1.f);
   status_=node->create_subscription<Status>("/follow_path/_action/status",
     rclcpp::QoS(1).reliable().transient_local(),
@@ -139,12 +153,15 @@ bool ProgressRecoveryCritic::stalled(Sample p,double gx,double gy) {
   std::lock_guard lock(history->mutex);
   history->expire(p.t);
   const auto & c=history->commands;
-  if ((!poses_.empty() && (std::hypot(gx-gx_,gy-gy_)>.05 ||
-      p.t<poses_.back().t || p.t-poses_.back().t>.25 ||
-      std::hypot(p.x-poses_.back().x,p.y-poses_.back().y)>.20)) ||
-      (!c.empty() && p.t-c.back().t>.25)) history->reset();
+  if (epoch_==history->epoch && !poses_.empty()) {
+    const auto & last=poses_.back();
+    if (std::hypot(gx-gx_,gy-gy_)>.05) history->reset(p.t,"ENDPOINT_CHANGED");
+    else if (p.t<last.t || p.t-last.t>.25) history->reset(p.t,"POSE_GAP");
+    else if (std::hypot(p.x-last.x,p.y-last.y)>.20) history->reset(p.t,"POSE_JUMP");
+  }
+  if (!c.empty() && (p.t-c.back().t>.25 || p.t<c.back().t)) history->reset(p.t,"COMMAND_GAP");
   if (poses_.empty() || epoch_!=history->epoch) {
-    poses_.clear(); sign_=0;
+    poses_.clear();
     epoch_=history->epoch; gx_=gx; gy_=gy;
   }
   if (poses_.empty() || p.t>poses_.back().t) poses_.push_back(p);
@@ -157,7 +174,12 @@ bool ProgressRecoveryCritic::stalled(Sample p,double gx,double gy) {
 }
 
 void ProgressRecoveryCritic::score(CriticData & d) {
-  if (!enabled_ || d.fail_flag || !costmap_ || weight_<=0) return;
+  if (!enabled_ || !costmap_ || weight_<=0) return;
+  if (d.fail_flag || !d.trajectories.x.shape()[1] || d.model_dt<=0) {
+    std::lock_guard lock(history->mutex);
+    history->reset(now(),"INVALID_ROLLOUT");
+    return;
+  }
   const auto & p=d.state.pose.pose;
   const double t=now(), x=p.position.x,y=p.position.y,yaw=tf2::getYaw(p.orientation);
   const double gx=d.goal.position.x,gy=d.goal.position.y;
@@ -170,20 +192,36 @@ void ProgressRecoveryCritic::score(CriticData & d) {
     calls<<t<<","<<r<<","<<beta<<","<<history->executing<<","<<history->commands.size()
          <<","<<history->navigating<<","<<history->epoch<<","<<stuck<<std::endl;
   }
-  if (!stuck || r<=.15 || r>.50 || std::abs(beta)<M_PI/3) {
-    sign_=0; return;
+  int preferred=beta>0?1:-1;
+  {
+    std::lock_guard guard(history->mutex);
+    if (epoch_!=history->epoch) return;
+    if (history->direction) {
+      const char * release=nullptr;
+      if (r<=.15) release="GOAL_RADIUS";
+      else if (r>.60) release="OUTER_RADIUS";
+      else if (std::abs(beta)<=M_PI/9) release="ALIGNED";
+      else if (t-history->entered>=12.) release="TIME_LIMIT";
+      if (release) {
+        history->reset(t,release);
+        poses_.clear();
+        return;
+      }
+      if (!history->executing) {
+        history->event(t,"HOLD","FOLLOW_PAUSED");
+        return;
+      }
+      preferred=history->direction;
+    } else if (!stuck || r<=.15 || r>.50 || std::abs(beta)<M_PI/3) return;
   }
   auto & tr=d.trajectories;
   const size_t steps=tr.x.shape()[1];
-  if (!steps || d.model_dt<=0) return;
   const size_t k=std::min(steps,size_t(std::max(1L,std::lround(.8/d.model_dt))))-1;
   std::unique_lock<Map::mutex_t> lock(*costmap_->getMutex());
   Field field(*costmap_);
   // Frozen padded radius plus cell-centre uncertainty at both ends.
   const double limit=.305+std::sqrt(2.)*field.res;
   std::vector<double> delta(d.costs.size(),-1);
-  int preferred=beta>0?1:-1;
-  if (sign_ && t<until_ && std::abs(beta)>170*M_PI/180) preferred=sign_;
   size_t improving=0;
   double largest=0;
   for (size_t i=0;i<delta.size();++i) {
@@ -202,9 +240,22 @@ void ProgressRecoveryCritic::score(CriticData & d) {
     delta[i]=(dead+.1*rough)/(k+1)+residual/M_PI+std::max(0.,-preferred*turn);
     largest=std::max(largest,delta[i]);
   }
+  lock.unlock();
+  // An action or controller handover during candidate evaluation invalidates the score.
+  std::lock_guard guard(history->mutex);
+  if (epoch_!=history->epoch || !history->executing) return;
   if (trace_) traceProgress(d,t,delta,improving,weight_,largest);
-  if (!improving) {sign_=0; return;}
-  if (sign_!=preferred || t>=until_) {sign_=preferred; until_=t+.5;}
+  if (!improving) {
+    const bool safe=std::any_of(delta.begin(),delta.end(),[](double c){return c>=0;});
+    if (!safe) history->reset(t,"NO_SAFE");
+    else if (history->direction) history->event(t,"HOLD","NO_IMPROVEMENT_ZERO_COST");
+    return;
+  }
+  if (!history->direction) {
+    history->direction=preferred;
+    history->entered=t;
+    history->event(t,"ENTER","STALL_LATERAL");
+  } else history->event(t,"HOLD","GEOMETRY_PENDING");
   for (size_t i=0;i<delta.size();++i)
     d.costs(i)+=weight_*(delta[i]<0?largest:delta[i]);
 }

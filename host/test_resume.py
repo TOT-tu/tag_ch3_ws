@@ -118,3 +118,12 @@ class Recovery(TestCase):
         self.assertEqual(resume.read(base/'batch_status.json')['state'],'COMPLETE')
         self.assertEqual(resume.read(drive/'summary.json')['episodes'],18)
         self.assertTrue((base/'drive.zip').exists())
+
+    def test_image_shutdown(self):
+        from resume import startup_fatal
+        sig = '[image_bridge-4] [INFO] [182.1] [rclcpp]: signal_handler(SIGINT/SIGTERM)'
+        fail = '[image_bridge-4] [FATAL] [182.2] [ros_gz_image]: Call to publish() on an invalid image_transport::Publisher'
+        self.assertFalse(startup_fatal(sig+'\n'+fail,181))
+        self.assertTrue(startup_fatal(fail+'\n'+sig,181))
+        self.assertTrue(startup_fatal(sig+'\n'+fail,183))
+        self.assertTrue(startup_fatal(sig+'\n'+fail+'\n[FATAL] other',181))

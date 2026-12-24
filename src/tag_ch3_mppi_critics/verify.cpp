@@ -31,6 +31,9 @@ struct Recovery : ProgressRecoveryCritic {
     }
     history->status(s,time,nav);
   }
+  int active() const {return history->direction;}
+  double since() const {return history->entered;}
+  size_t deadCount() const {return std::count_if(history->commands.begin(),history->commands.end(),[](auto c){return c.dead;});}
   bool empty() const {return history->commands.empty();
   }
   void tick(CriticData & d,double v=.01,bool own=true) {
@@ -74,6 +77,55 @@ int main() {
     }
   }
   auto zero=[&]{for (auto c:costs) assert(c==0);};
+  {
+    Recovery h(map);
+    auto & pose=state.pose.pose;
+    auto orient=[&](double degrees) {
+      double angle=degrees*M_PI/180;
+      pose.orientation.z=std::sin(angle/2);
+      pose.orientation.w=std::cos(angle/2);
+      for(size_t i=0;i<n;++i) for(size_t j=0;j<steps;++j)
+        tr.yaws(i,j)=angle+state.cwz(i,j)*dt*(j+1);
+    };
+    auto enter=[&] {
+      orient(0);
+      pose.position.x=pose.position.y=0;
+      for(int i=0;i<31;++i) {costs.fill(0); h.tick(d);}
+      assert(h.active()==1 && costs(0)<costs(1));
+    };
+    auto release=[&] {
+      costs.fill(0); h.score(d); zero();
+      assert(!h.active() && h.empty());
+      h.tick(d); zero();
+    };
+    enter();
+    for(int i=1;i<=30;++i) {
+      orient(i*3.);
+      costs.fill(0); h.tick(d,.12);
+      assert(h.active()==1 && costs(1)>costs(0));
+    }
+    assert(h.deadCount()==0);
+    orient(116); release(); // beta = 19 degrees
+    enter();
+    pose.position.x=-.1; pose.position.y=.1;
+    release();
+    enter();
+    pose.position.x=.15; h.tick(d);
+    h.tick(d); pose.position.x=.30; h.tick(d);
+    assert(h.active()==1); // r=0.539
+    pose.position.x=.40; release();
+    enter();
+    const double begin=h.since();
+    while(h.time+.08<begin+12.) {h.tick(d,.12);assert(h.active()==1);}
+    h.time=begin+12.; release();
+    enter(); map.setCost(60,60,254); release(); map.setCost(60,60,0);
+    enter(); h.update(11,true); release();
+    enter(); costs.fill(0); h.tick(d,0,false); zero(); release();
+    enter(); orient(-50); h.tick(d); assert(h.active()==1); // cross +/-pi
+    h.time+=.26; release();
+    orient(0);
+    std::cout<<"latched direction, deadband, geometry, timeout, safety and takeover PASS"<<std::endl;
+  }
   {
     Recovery test(map);
     for (int i=0;i<=26;++i) {
@@ -159,6 +211,7 @@ int main() {
   recovery.score(d);
   for (auto c:costs) assert(c==17);
   map.setCost(60,60,0);
+  assert(!recovery.active() && recovery.empty()); warm();
   tr.x(0,29)=4;
   costs.fill(0);
   recovery.score(d);
