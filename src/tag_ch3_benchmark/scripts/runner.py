@@ -33,7 +33,7 @@ def current_revision(observer):
 
 
 def qualified(base,revision):
-    for r in jobs()[:6]:
+    for r in jobs(mode='probe')[:6]:
         d=base/'probe'/r['episode_id']
         check((d/'complete').read_text()==revision and json.loads((d/'request.json').read_bytes())==r
               and json.loads((d/'result.json').read_bytes())['state']=='PLAN_PASS','PROBE_REQUIRED')
@@ -112,7 +112,7 @@ if __name__=='__main__':
     a=p.parse_args()
     check(a.authorized and (a.mode=='drive' or a.repeat==1),'AUTHORIZATION_OR_REPEAT')
     check((a.mode=='check') == (a.task is None),'TASK_REQUIRED_ONLY_FOR_EPISODE')
-    jobs_to_run = jobs()
+    jobs_to_run = jobs(mode=a.mode)
     r = None
     if a.task:
         r, = [x for x in jobs_to_run if x['task']==a.task and x['repeat']==a.repeat]

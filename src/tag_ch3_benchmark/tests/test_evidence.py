@@ -91,3 +91,42 @@ class Evidence(TestCase):
         at.nanoseconds = clock.nanoseconds
         with self.assertRaisesRegex(ValueError, 'TF_GAP_OR_RESET'):
             c.sample()
+
+
+class MapContract(TestCase):
+    def test_all_maps(self):
+        import yaml
+        from plan import ROOT, expected_grid
+        from array import array
+        audit = json.loads((ROOT/'maps/audit.json').read_text())
+        self.assertEqual(len(audit['maps']), 4)
+        for m in audit['maps'].values():
+            meta = yaml.safe_load((ROOT/'maps'/m['yaml']).read_text())
+            pgm = ROOT/'maps'/meta['image']
+            self.assertEqual(sha(pgm), m['files'][pgm.name])
+            _, dims, _, pixels = pgm.read_bytes().split(b'\n', 3)
+            w, h = map(int, dims.split())
+            self.assertEqual(set(pixels), {0, 128, 254})
+            with self.assertRaisesRegex(ValueError, 'MAP_PALETTE'):
+                expected_grid(bytes([205]), meta)
+            with self.assertRaisesRegex(ValueError, 'MAP_THRESHOLDS'):
+                expected_grid(pixels, dict(meta, free_thresh=.5))
+            table = bytes(100 if 1-i/255 >= .65 else 0 if 1-i/255 <= .25 else 255
+                          for i in range(256))
+            data = array('b', b''.join(pixels[j*w:(j+1)*w] for j in reversed(range(h))).translate(table))
+            origin = Obj(position=Obj(x=meta['origin'][0], y=meta['origin'][1]), orientation=Obj(w=1))
+            msg = Obj(header=Obj(frame_id='map'), data=data,
+                      info=Obj(width=w, height=h, resolution=.05, origin=origin))
+            c = Client.__new__(Client)
+            c.stamps = {}
+            c.session = Obj(r=dict(map_file=m['yaml']))
+            c.map_received(msg)
+            self.assertTrue(c.stamps['map'])
+            data[data.index(-1)] = 0
+            with self.assertRaisesRegex(ValueError, 'MAP_READBACK'):
+                c.map_received(msg)
+
+    def test_recovery_identity(self):
+        self.assertEqual(jobs(mode='probe')[0]['episode_id'], 'CH3_V2_T1_R1_P2')
+        self.assertEqual(jobs()[0]['episode_id'], 'CH3_V2_T1_R1')
+        self.assertEqual(jobs(mode='probe')[1:], jobs()[1:])

@@ -97,7 +97,7 @@ class Offline(unittest.TestCase):
     def test_all_six_same_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp)
-            for r in jobs()[:6]:
+            for r in jobs(mode='probe')[:6]:
                 d=base/'probe'/r['episode_id']
                 d.mkdir(parents=True)
                 (d/'request.json').write_text(json.dumps(r))

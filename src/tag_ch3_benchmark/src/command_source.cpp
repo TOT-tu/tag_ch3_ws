@@ -46,6 +46,7 @@ int main(int argc, char ** argv)
   }
   auto sub = node->create_subscription<geometry_msgs::msg::Twist>(
     topic, rclcpp::SensorDataQoS().keep_last(100), receive);
+  std::cerr << "COMMAND_SOURCE_READY publishers=" << publishers.size() << std::endl;
   rclcpp::spin(node);
   rclcpp::shutdown();
   return 0;

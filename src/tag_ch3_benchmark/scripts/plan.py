@@ -32,7 +32,7 @@ def transform(pose, tf):
     return [u+c*x-s*y, v+s*x+c*y, math.remainder(theta+a, math.tau)]
 
 
-def jobs(root=ROOT):
+def jobs(root=ROOT, mode='drive'):
     check(sha(root/'config/navigation.yaml') == NAV_SHA, 'NAV_CHANGED')
     check(sha(root/'config/amcl_localization.yaml') == AMCL_SHA, 'AMCL_CHANGED')
     audit = json.loads((root/'maps/audit.json').read_text())
@@ -46,7 +46,8 @@ def jobs(root=ROOT):
             for name, digest in m['files'].items():
                 check(sha(root/'maps'/name) == digest, 'MAP_CHANGED')
             check(audit['tasks'][key][m['kind']]['pass'], 'GEOMETRY')
-            result.append(dict(task=key, repeat=i, episode_id=f'CH3_V2_{key}_R{i}',
+            suffix = '_P2' if mode == 'probe' and key == 'T1' and i == 1 else ''
+            result.append(dict(task=key, repeat=i, episode_id=f'CH3_V2_{key}_R{i}{suffix}',
                                scene=scene, seed=730000+10*n+i, world_pose=spec['start'],
                                z=0.10 if scene=='corridor' else 0.11,
                                start=transform(spec['start'], m['tf']),
@@ -123,3 +124,10 @@ def verify_observer(state, ep):
           and state['dropped_count']==0,'OBSERVER')
     for key in ('odom_pose','navigate_status','velocity_upstream','velocity_collision_input'):
         check(state['record_counts'].get(key+'.jsonl',0)>0,'MISSING_'+key)
+
+
+def expected_grid(pixels, meta):
+    check(meta['mode'] == 'trinary' and meta['negate'] == 0 and
+          meta['free_thresh'] == .25 and meta['occupied_thresh'] == .65, 'MAP_THRESHOLDS')
+    check(set(pixels) <= {0, 128, 254}, 'MAP_PALETTE')
+    return pixels.translate(bytes.maketrans(bytes([0, 128, 254]), bytes([100, 255, 0])))

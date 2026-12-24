@@ -66,9 +66,9 @@ class Session:
         seed=json.loads((E/'seed.json').read_bytes())
         argv=shlex.split(' '.join(seed['argv']))
         check(seed['episode']==self.ep and argv[2:10]==['sim',world,'-s','-r','-v','-v1','--seed',str(r['seed'])],'SEED')
-        if drive:
-            self.launch('command_source','/command_source','--ros-args','-p','use_sim_time:=true',
+        self.launch('command_source','/command_source','--ros-args','-p','use_sim_time:=true',
                         '--log-level','error')
+        if drive:
             obs=TOOLS/'nav_stall_observer.py'
             self.launch('observer','python3',obs,'--output',E/'nav_diagnostic','--run-id',self.ep,
                         '--episode-id',self.ep,'--source-revision',sha(obs),

@@ -103,12 +103,14 @@ def assess(xy,spec,grid,origin,tf):
 def export(name,grid,origin,tf,source,scene):
     base=OUT/name
     pgm=base.with_suffix('.pgm')
-    pixels=np.flipud(np.where(grid<0,205,np.where(grid==0,254,0))).astype('uint8')
+    pixels=np.flipud(np.where(grid<0,128,np.where(grid==0,254,0))).astype('uint8')
     check(cv2.imwrite(str(pgm),pixels),'PGM')
     check(np.array_equal(pixels,cv2.imread(str(pgm),0)),'PGM_ROUNDTRIP')
     meta=base.with_suffix('.yaml')
     meta.write_text(yaml.safe_dump(dict(image=pgm.name,mode='trinary',resolution=.05,
         origin=[*origin.tolist(),0.],negate=0,occupied_thresh=.65,free_thresh=.25)))
+    from plan import expected_grid
+    expected_grid(pixels.tobytes(), yaml.safe_load(meta.read_text()))
     return dict(yaml=meta.name,tf=tf,source=source,world_sha=FROZEN[scene]['world'],
                 files={f.name:sha(f) for f in (meta,pgm)})
 

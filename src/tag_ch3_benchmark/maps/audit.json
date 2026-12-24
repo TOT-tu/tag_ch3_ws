@@ -15,7 +15,7 @@
       "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de",
       "files": {
         "corridor_world.yaml": "f47043ff399b15f5e986b9ad9f760c15d244878e792ef6107134880e96834159",
-        "corridor_world.pgm": "d7179c7e4a9187cdbd65cf313575cafa55b9110de3f82f7ad1237ca536045307"
+        "corridor_world.pgm": "d595342294f60f2147e39138470fd4bfa842c75b63a76760a830d94236277855"
       }
     },
     "bookstore": {
@@ -32,7 +32,7 @@
       "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498",
       "files": {
         "bookstore_world.yaml": "7081d0bfe6ad3cb4d19dcf03fd0604267030a59b6816398a6f09160ee12cbd4e",
-        "bookstore_world.pgm": "2a93968bde7d346ccb7603a2ac9a77248505daa79ebbe37ab24e0d8d201c21f1"
+        "bookstore_world.pgm": "f0abd8ad83678ca8afa01730d1609ed0575ac86dd43ab39aa068df1c1af76b40"
       }
     }
   },
@@ -192,7 +192,7 @@
       "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de",
       "files": {
         "corridor_slam.yaml": "894e5713d524d34cb44c1fff27ada1e43d6e6d99603a6dbfd90677b9c8f3ff21",
-        "corridor_slam.pgm": "5e04c2e2a333e50052cae2ef364f0765151cebfeb61f39eeab4b7e875d106b58"
+        "corridor_slam.pgm": "c8b3ac2e74fdb0ecf7849bd78e86cf8f4eb615d7d80df7e1ddeee96e2e886640"
       }
     },
     "corridor_world": {
@@ -208,7 +208,7 @@
       "world_sha": "2b52a0ad88202c2f2b72f39a9101340ae9b9443c4245356c7a2c6ea11a5c07de",
       "files": {
         "corridor_world.yaml": "f47043ff399b15f5e986b9ad9f760c15d244878e792ef6107134880e96834159",
-        "corridor_world.pgm": "d7179c7e4a9187cdbd65cf313575cafa55b9110de3f82f7ad1237ca536045307"
+        "corridor_world.pgm": "d595342294f60f2147e39138470fd4bfa842c75b63a76760a830d94236277855"
       }
     },
     "bookstore_slam": {
@@ -226,7 +226,7 @@
       "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498",
       "files": {
         "bookstore_slam.yaml": "18931cbd9a1cfaf852f640c7d7a5593623ebe89f5a34542334f0b9b87bcfcff1",
-        "bookstore_slam.pgm": "ddbdac78af844fe56d0f531598795631a49575a73beb85d72ccd72a739f3f3d1"
+        "bookstore_slam.pgm": "ca0c135ca718123b9f32cd655778391c9bc92568ff5ac8d89a966148de03a6e8"
       }
     },
     "bookstore_world": {
@@ -242,7 +242,7 @@
       "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498",
       "files": {
         "bookstore_world.yaml": "7081d0bfe6ad3cb4d19dcf03fd0604267030a59b6816398a6f09160ee12cbd4e",
-        "bookstore_world.pgm": "2a93968bde7d346ccb7603a2ac9a77248505daa79ebbe37ab24e0d8d201c21f1"
+        "bookstore_world.pgm": "f0abd8ad83678ca8afa01730d1609ed0575ac86dd43ab39aa068df1c1af76b40"
       }
     }
   }

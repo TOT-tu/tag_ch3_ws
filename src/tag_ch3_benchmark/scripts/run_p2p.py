@@ -4,7 +4,7 @@ import math
 from evidence import Track, planar
 import time
 import yaml
-from plan import (ROOT, jobs, check, expected_params, validate_parameters, verify_pose,
+from plan import (ROOT, jobs, expected_grid, check, expected_params, validate_parameters, verify_pose,
                   verify_path, resolve_gid, terminal)
 from session import E, Session, save, trace
 
@@ -76,9 +76,9 @@ class Client:
         w,h=map(int,dims.split())
         check(magic==b'P5' and maximum==b'255' and len(data)==w*h,'PGM')
         expected=b''.join(data[y*w:(y+1)*w] for y in reversed(range(h)))
-        convert=bytes.maketrans(bytes([0,205,254]),bytes([100,255,0]))
+        occupancy = expected_grid(expected, meta)
         check(msg.header.frame_id=='map' and (w,h)==(msg.info.width,msg.info.height)
-              and abs(msg.info.resolution-.05)<1e-6 and msg.data.tobytes()==expected.translate(convert)
+              and abs(msg.info.resolution-.05)<1e-6 and msg.data.tobytes()==occupancy
               and math.dist([msg.info.origin.position.x,msg.info.origin.position.y],meta['origin'][:2])<1e-5
               and abs(msg.info.origin.orientation.w)>0.999999,'MAP_READBACK')
         self.stamps['map']=True
@@ -110,6 +110,9 @@ class Client:
         obs=E/'nav_diagnostic/observer_ready.json'
         begin=time.monotonic()
         def fresh():
+            if not any(line.startswith("COMMAND_SOURCE_READY ") for line in
+                       (E/"command_source.log").read_text().splitlines()):
+                return False
             if 'observer' in self.session.groups:
                 if not obs.exists():
                     return False
@@ -220,9 +223,9 @@ def main():
     import rclpy
     from rclpy.parameter import Parameter
     r=json.loads((E/'request.json').read_bytes())
-    check(r in jobs(),'SLOT')
     mode=(E/'mode').read_text().strip()
     check(mode in ('probe','drive'),'MODE')
+    check(r in jobs(mode=mode),'SLOT')
     session=Session(r)
     try:
         session.start(mode=='drive')

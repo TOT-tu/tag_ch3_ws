@@ -49,5 +49,39 @@
       "sha256": "098efcee7a12d05a4855d8baee8c3f98319159024172facfa3a4d81cdc1d26cd",
       "extract": "yaw rot start_transform"
     }
+  },
+  "derived_slam_maps": {
+    "corridor_slam": {
+      "source": {
+        "run": "649005",
+        "raw_sha": "7ae563529bf5d8e7e45f460b00e87162a2ad989ce75335c1c21e55d6178da06e",
+        "gz_sha": "8bc69dd821e89133a4f8a68e7a3c04eadcd779a61b5848fbc12264fd84bb4064"
+      },
+      "base_commit": "35f73c510e61d0265ef18240f61838c1d20d7f64",
+      "base_pgm_sha256": "5e04c2e2a333e50052cae2ef364f0765151cebfeb61f39eeab4b7e875d106b58",
+      "description": "历史 SLAM 衍生副本，保留原自由/障碍几何边界，仅将未知区灰度 205 规范化为 128 以匹配 Nav2 1.3.13。",
+      "unknown_cells": 42080,
+      "files": {
+        "corridor_slam.yaml": "894e5713d524d34cb44c1fff27ada1e43d6e6d99603a6dbfd90677b9c8f3ff21",
+        "corridor_slam.pgm": "c8b3ac2e74fdb0ecf7849bd78e86cf8f4eb615d7d80df7e1ddeee96e2e886640"
+      },
+      "audit": "src/tag_ch3_benchmark/maps/audit.json#/maps/corridor_slam"
+    },
+    "bookstore_slam": {
+      "source": {
+        "run": "649002",
+        "raw_sha": "462ed566f32c490be91c06d53c54870a67f7b59f8e28f79782938ef431e055c7",
+        "gz_sha": "c10b3acf2c7ff30bf8d45d348fa70267ddc90975f3bb74d891e9f105676dfc80"
+      },
+      "base_commit": "35f73c510e61d0265ef18240f61838c1d20d7f64",
+      "base_pgm_sha256": "ddbdac78af844fe56d0f531598795631a49575a73beb85d72ccd72a739f3f3d1",
+      "description": "历史 SLAM 衍生副本，保留原自由/障碍几何边界，仅将未知区灰度 205 规范化为 128 以匹配 Nav2 1.3.13。",
+      "unknown_cells": 24909,
+      "files": {
+        "bookstore_slam.yaml": "18931cbd9a1cfaf852f640c7d7a5593623ebe89f5a34542334f0b9b87bcfcff1",
+        "bookstore_slam.pgm": "ca0c135ca718123b9f32cd655778391c9bc92568ff5ac8d89a966148de03a6e8"
+      },
+      "audit": "src/tag_ch3_benchmark/maps/audit.json#/maps/bookstore_slam"
+    }
   }
 }
