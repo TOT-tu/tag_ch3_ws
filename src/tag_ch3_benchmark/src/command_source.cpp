@@ -1,4 +1,5 @@
 // Jazzy rclpy omits per-message GIDs. Observe the original topic without remapping it.
+#include <algorithm>
 #include <chrono>
 #include <iomanip>
 #include <iostream>
@@ -39,15 +40,29 @@ int main(int argc, char ** argv)
                 << ",\"vx\":" << std::setprecision(17) << msg.linear.x
                 << ",\"wz\":" << msg.angular.z << "}" << std::endl;
     };
-  for (int i = 0; i < 40 && (publishers.empty() || std::any_of(publishers.begin(), publishers.end(),
-    [](const auto & ep) {return ep.node_name() == "_NODE_NAME_UNKNOWN_";})); ++i) {
-    rclcpp::sleep_for(std::chrono::milliseconds(50));
-    refresh();
-  }
   auto sub = node->create_subscription<geometry_msgs::msg::Twist>(
     topic, rclcpp::SensorDataQoS().keep_last(100), receive);
-  std::cerr << "COMMAND_SOURCE_READY publishers=" << publishers.size() << std::endl;
-  rclcpp::spin(node);
-  rclcpp::shutdown();
-  return 0;
+  // Create the reader before discovery. Require matching endpoints and resolved names.
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(45);
+  while (rclcpp::ok()) {
+    refresh();
+    const bool named = std::all_of(publishers.begin(), publishers.end(), [](const auto & ep) {
+        return !ep.node_name().empty() && ep.node_name() != "_NODE_NAME_UNKNOWN_";
+      });
+    const bool controller = std::any_of(publishers.begin(), publishers.end(),
+      [](const auto & ep) {return ep.node_name() == "controller_server";});
+    if (controller && named && sub->get_publisher_count() == publishers.size()) {
+      std::cerr << "COMMAND_SOURCE_READY publishers=" << publishers.size() << std::endl;
+      rclcpp::spin(node);
+      rclcpp::shutdown();
+      return 0;
+    }
+    if (std::chrono::steady_clock::now() >= deadline) {
+      std::cerr << "COMMAND_SOURCE_DISCOVERY_TIMEOUT" << std::endl;
+      rclcpp::shutdown();
+      return 1;
+    }
+    rclcpp::sleep_for(std::chrono::milliseconds(50));
+  }
+  return 1;
 }

@@ -22,7 +22,7 @@ def evaluate(client, r, drive):
     if not drive:
         return dict(state='PLAN_PASS',points=len(path),submitted=0, path_check=offset)
     uid,status,active=client.navigate()
-    return dict(state=terminal(status,uid,active),uuid=uid,submitted=1, path_check=offset)
+    return dict(state=terminal(status,uid,active),uuid=uid,submitted=1,timeout=client.timed_out is True, path_check=offset)
 
 
 class Client:
@@ -172,6 +172,7 @@ class Client:
         return g
 
     def action(self,client,request,timeout):
+        self.timed_out = False
         phase = 'PLAN' if client is self.plan_client else 'NAV'
         self.sample(phase + '_REQUEST')
         fut=client.send_goal_async(request)
@@ -184,14 +185,24 @@ class Client:
         try:
             self.sample(phase + '_ACCEPTED', uuid=uid)
             self.wait(future.done,timeout,'ACTION_TIMEOUT')
-        except Exception:
-            if not future.done():
+        except Exception as exc:
+            timeout_hit = phase == 'NAV' and isinstance(exc, ValueError) and str(exc) == 'ACTION_TIMEOUT'
+            if future.done():
+                raise
+            if not timeout_hit:
                 self.timer.cancel()
-                cancel=self.active.cancel_goal_async()
-                self.wait(lambda:cancel.done() and future.done(),12,'UNCERTAIN_TERMINAL')
-                self.sample(phase + '_CANCEL_TERMINAL', uuid=uid, status=future.result().status)
-                trace('CANCEL_TERMINAL',uuid=uid,status=future.result().status)
-            raise
+            trace('CANCEL_REQUEST', uuid=uid, timeout=timeout_hit)
+            cancel = self.active.cancel_goal_async()
+            self.wait(lambda: cancel.done() and future.done(), 12, 'UNCERTAIN_TERMINAL')
+            reply = cancel.result()
+            ids = [bytes(g.goal_id.uuid).hex() for g in reply.goals_canceling]
+            status = future.result().status
+            trace('CANCEL_TERMINAL', uuid=uid, status=status, cancel_ids=ids,
+                  return_code=reply.return_code)
+            if not timeout_hit:
+                raise
+            check(reply.return_code == 0 and ids == [uid] and status == 5, 'UNCERTAIN_TERMINAL')
+            self.timed_out = True
         result=future.result()
         self.sample(phase + '_TERMINAL', uuid=uid, status=result.status)
         trace('TERMINAL',uuid=uid,status=result.status)

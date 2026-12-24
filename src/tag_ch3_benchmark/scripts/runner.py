@@ -10,7 +10,7 @@ from pathlib import Path
 from plan import ROOT, check, jobs, sha
 
 IMAGE='sha256:8a4fb7bc31bc7ea81893e34e5d979acd02bf8f220ed95f17c56500242c2a1e59'
-OUT=ROOT.parents[1]/'runs'
+OUT=ROOT.parents[1]/'runs'/'baseline_v2b'
 SETUP="""set -e
 source /opt/ros/jazzy/setup.bash
 source /opt/benchmark_ws/install/setup.bash
@@ -54,13 +54,18 @@ def preflight(mode, flags, identity, cache):
           'PREFLIGHT_EXPIRED_OR_CHANGED')
 
 
+def foreign_batch():
+    # Match the executable script basename, not ch3_batch.py or a shell argument.
+    pattern = r'^([^ ]*/)?python3(\.[0-9]+)?( +-[^ ]+)* +([^ ]*/)?batch\.py +run( |$)'
+    return sp.run(['pgrep', '-f', pattern]).returncode != 1
+
+
 def run(mode, r):
     check(os.getuid()==1000 and os.environ.get('DISPLAY')==':0','DESKTOP')
     auth=Path(os.environ['XAUTHORITY'])
     check(auth.is_file() and shutil.disk_usage(ROOT).free>10*2**30,'RESOURCE')
     output('xdpyinfo')
-    check(not output('docker','ps','-q') and sp.run(['pgrep','-f','^python3 .*batch.py run']).returncode==1,
-          'BUSY')
+    check(not output('docker','ps','-q') and not foreign_batch(), 'BUSY')
     observer = ROOT.parents[1]/'.tmp/build/command_source'
     check(observer.is_file() and os.access(observer,os.X_OK),'BUILD_OBSERVER')
     rev = current_revision(observer)
@@ -116,7 +121,7 @@ if __name__=='__main__':
     r = None
     if a.task:
         r, = [x for x in jobs_to_run if x['task']==a.task and x['repeat']==a.repeat]
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     check(OUT.resolve()==OUT,"OUTPUT_LINK")
     with (OUT/'batch.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

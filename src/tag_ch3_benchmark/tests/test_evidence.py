@@ -86,6 +86,12 @@ class Evidence(TestCase):
         self.assertEqual(rows[-1]['uuid'], '0c')
         self.assertEqual(rows[-1]['map_base'], [0, 0, 0])
         clock.nanoseconds += 10**9
+        c.sample()
+        at.nanoseconds = clock.nanoseconds
+        c.sample()
+        clock.nanoseconds += 2*10**9
+        c.sample()
+        clock.nanoseconds += 10**9
         with self.assertRaisesRegex(ValueError, 'STALE_TF'):
             c.sample()
         at.nanoseconds = clock.nanoseconds

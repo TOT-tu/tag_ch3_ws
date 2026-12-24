@@ -37,15 +37,20 @@ class Track:
         self.path.touch(exist_ok=False)
         self.last = None
         self.count = 0
+        self.last_now = None
 
     def record(self, now, stamp, chain, event=None, **fields):
-        check(stamp > 0 and -1100000000 <= now-stamp < 1000000000, 'STALE_TF')
+        if self.last_now is not None:
+            check(0 <= now-self.last_now < 3000000000, 'TF_CLOCK_GAP_OR_RESET')
+        self.last_now = now
+        limit = 3000000000 if self.last is not None and event not in ('POSE_CHECK', 'START_ATTEMPT', 'NAV_REQUEST') else 1000000000
+        check(stamp > 0 and -1100000000 <= now-stamp < limit, 'STALE_TF')
         if self.last is not None:
-            check(0 <= stamp-self.last < 1000000000, 'TF_GAP_OR_RESET')
-            if stamp == self.last and not event:
+            check(0 <= stamp-self.last < 3000000000, 'TF_GAP_OR_RESET')
+            if stamp == self.last and not event and now-stamp < 1000000000:
                 return
         row = dict(episode_id=self.r['episode_id'], sim_ns=now, tf_ns=stamp,
-                   event=event, frame='map', source='TF_ESTIMATE',
+                   age_ns=now-stamp, event=event, frame='map', source='TF_ESTIMATE',
                    goal=self.r['goal'], **chain, **fields)
         with self.path.open('a') as f:
             print(json.dumps(row, allow_nan=False), file=f)

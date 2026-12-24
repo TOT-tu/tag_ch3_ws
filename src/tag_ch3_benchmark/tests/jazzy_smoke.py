@@ -20,13 +20,15 @@ pubs=[n.create_publisher(Twist,'/cmd_vel_nav',10) for n in nodes]
 client.refresh_sources()
 sub=client.node.create_subscription(Twist,'/cmd_vel_nav',client.command,qos_profile_sensor_data)
 with open('/tmp/commands','w+') as f:
-    proc=subprocess.Popen(['/command_source'],stdout=f)
+    proc=subprocess.Popen(['/command_source'],stdout=f,stderr=subprocess.STDOUT)
     try:
         until=time.monotonic()+8
-        while min(p.get_subscription_count() for p in pubs)<2:
-            assert time.monotonic()<until
+        while min(p.get_subscription_count() for p in pubs)<2 or b"COMMAND_SOURCE_READY " not in os.pread(f.fileno(),4096,0):
+            assert time.monotonic()<until, os.pread(f.fileno(),4096,0)
             rclpy.spin_once(client.node,timeout_sec=.05)
-        for i,p in enumerate(pubs):
+        for j in range(100):
+            i = j % 2
+            p = pubs[i]
             msg=Twist()
             msg.linear.x=.1*(i+1)
             p.publish(msg)
@@ -38,8 +40,13 @@ with open('/tmp/commands','w+') as f:
     f.seek(0)
     events=[json.loads(l) for l in f if l.startswith('{')]
 py=[json.loads(l) for l in client.file.getvalue().splitlines()]
-print('Python:',py,'C++:',events)
-assert len(py)==len(events)==2
+print('channel counts', len(py), len(events))
+def key(r):
+    return (r['sequence'], r['source_timestamp'], r['vx'], r['wz'])
+assert sorted(map(key, py)) == sorted(map(key, events))
+assert all(r['source'] == ('controller_server' if r['vx']==.1 else 'behavior_server') for r in events)
+assert {r['sequence'] for r in events} == set(range(1,51))
+assert len(py)==len(events)==100
 assert all(x['source']=='UNKNOWN' and not x['gid'] for x in py)
 assert {x['vx']:x['source'] for x in events}=={.1:'controller_server',.2:'behavior_server'}
 assert len(set(x['gid'] for x in events))==2
