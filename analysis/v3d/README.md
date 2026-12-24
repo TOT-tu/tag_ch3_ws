@@ -15,3 +15,6 @@ IN_PROGRESS。断网复现及修复后的插件顺序加载 PASS，CTest PASS。
 
 ### 受控恢复记录
 [CH3_V3D_DIAG_R2_T1_R1](startup_hold.json) 保留 HOLD。真实环境已加载十项 Critic 并完成 MPPI 配置。smoother_server/change_state 回包超时，Persistent GetState 0/180 通过。未发送规划、导航目标。SIGINT、SIGTERM 后 lifecycle_manager_navigation 仍存活，PID 253 经 PIDFD SIGKILL 清空。benchmark 退出 -15，empty=true，容器已移除，保留 CLEANUP_FAILED。没有用于标定的真实候选。
+
+### 第二次启动前恢复
+[R3 证据摘要](startup_r3.json)。仅变更独立编号，动态库、观察器及配置保持一致。T1 和 T2 分别返回 558 和 199 个路径点，终点偏移均为 0 m。T3 的 map_server/get_state 请求失败，定位管理器中止，随后 global_costmap 等待 TF 超时。未发送 T3 规划或导航目标。退出 0，进程组为空，容器已移除。保留 T3 HOLD 与前两项同指纹回执。未运行真实行驶。

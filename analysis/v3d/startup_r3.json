@@ -1,0 +1,171 @@
+{
+  "revision": "0e2fb8e2f3e8c755142f922a1eeef813eb11a14bacf5337d0356d71215919a12:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:4e7bf11712fc4ba7319a8989ad0695678d0fa2ef9a4576b909c2f5922d7a47c3:3a8a83e8756037801dcdd19ae2fb43e242ce619336102790a6417bdb37494ff6",
+  "results": {
+    "T1": {
+      "episode": "CH3_V3D_DIAG_R3_T1_R1",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source"
+        ]
+      },
+      "container_removed": true,
+      "reap": {
+        "kind": "REAP",
+        "t": 35167129651005,
+        "role": "benchmark",
+        "code": 0,
+        "empty": true
+      },
+      "result": {
+        "state": "PLAN_PASS",
+        "points": 558,
+        "submitted": 0,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      },
+      "sha256": {
+        "alignment.json": "cb70e14889a38571b8c40032fff463be9350a9e78d9330d53e6712814b155535",
+        "amcl.yaml": "92319146e9c336e32e935de867b64c97677aa8ecd11cf76722f27d2883e90be4",
+        "benchmark.identity.json": "d64fd2c54008f235d154097b866a559052a3c27e3fe71c416a49daf3c587b078",
+        "benchmark.log": "b7dae1df6f034b3ae5cf3a978a5b2900c396275306ad94007d0ea07f606ef00c",
+        "cid": "a34fd32f01e6f26ea8def7627d44837c5f096c80e88c9dcd4d880ac57e553add",
+        "cleanup.json": "276e5b4f5e9e06b3f0c1a4837318f15ecf22c8702ef70cb214ac6a525badb51d",
+        "closing.json": "b09d484523f1cb6f2456f3d16f210e75ecf8cc43c813296a9b73e7fbc2e9ab6a",
+        "command_source.identity.json": "5a98208742bc7471617225ecf7962aa606e4853b6756808257df0f800a332f9e",
+        "command_source.log": "5f2fe479fad1f29091d2dc9798cc15c196bd2d1ffd76380860d0e255347e0558",
+        "commands.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete": "6d617e4379f367739acc1cac1dea8988f5bb97f36e372c7408245c6851e38adf",
+        "container.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "corridor_world.pgm": "d595342294f60f2147e39138470fd4bfa842c75b63a76760a830d94236277855",
+        "corridor_world.yaml": "f47043ff399b15f5e986b9ad9f760c15d244878e792ef6107134880e96834159",
+        "gate.json": "1d09c5d96bc59968d058ad80374b7b6ea84a1952c2bba8dc4586113506b19fff",
+        "gate.jsonl": "55ea98a8b84c26e279f15d29a5217c50f3b679d0d1fe3c7fe1555b5104dfc03e",
+        "mode": "ba9c736f19e7f60b7f6764adb0b7908c0a2b394e09b6c09863528c7f2bc86095",
+        "params.json": "9749d0409462a4c9cc8d66602e018d379345fa1945443714fae41f6ccc69c783",
+        "path.json": "511fb4902156c303283aec8fa74cc57cf81bcc1bfdc1887ae364a02dda8847dc",
+        "request.json": "15f6f13a6b58fd5428935ccc7ecf0c91c0a0daf46cc22fbf1b12a483a3689ed0",
+        "result.json": "4667acf20e743ef126c356d49b509181ccc9d0ca4896b096898c9907d3bb59c1",
+        "seed.json": "356e45bb28941c94088ef8054d5c05c5afe7b01b54401c2f2eb83c62fcc129e6",
+        "terminal.json": "4667acf20e743ef126c356d49b509181ccc9d0ca4896b096898c9907d3bb59c1",
+        "tf.jsonl": "0f18dbb1517f4e9c6ce42194ea118346b8b2ae14f71ce4151c8588426c102c5e",
+        "timeline.jsonl": "ce0e93aa021b9ed3c95c2b337f9126a518d30342e8d3192ea7dfbcec88ce8891",
+        "validated.json": "34adcc946cab6e815c3165345195b1b9e12c8a301af82256683275fd068e3a23",
+        "world_start_pose.json": "277a0995693ecc229c933499d22004b9cdb714fce61f87c1a92d4ce24c0b508f"
+      }
+    },
+    "T2": {
+      "episode": "CH3_V3D_DIAG_R3_T2_R1",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark",
+          "command_source"
+        ]
+      },
+      "container_removed": true,
+      "reap": {
+        "kind": "REAP",
+        "t": 35183511492174,
+        "role": "benchmark",
+        "code": 0,
+        "empty": true
+      },
+      "result": {
+        "state": "PLAN_PASS",
+        "points": 199,
+        "submitted": 0,
+        "path_check": {
+          "offset_m": 0.0,
+          "planner_tolerance_m": 0.5,
+          "arrival_tolerance_m": 0.15,
+          "outside_arrival_radius": false
+        }
+      },
+      "sha256": {
+        "alignment.json": "e3152f3d654673cfa7fc7d96c3a8d7c8a04ba0170e42156dc3c9376fbad68bc3",
+        "amcl.yaml": "40b26a60a7885a8ba36c5b0714f10bfbac60fb9621794431d19153b541708d30",
+        "benchmark.identity.json": "c2ff4b9f943c0d83c5b9f927b29f0acee0b8eac5582cea05ea0a6825ead7a17d",
+        "benchmark.log": "6a202cf49033658f32f83e8677095ab7b73f77f057c972b34ead7d45ce71b1de",
+        "cid": "6cda226c16e6188ac9dc82542ac834d792f560b5beef2c4b41ed192694678447",
+        "cleanup.json": "276e5b4f5e9e06b3f0c1a4837318f15ecf22c8702ef70cb214ac6a525badb51d",
+        "closing.json": "c61a31cd48021dea870c6f3f1d0029956eeb026b3c4a106bb0c4c3defe17f6fe",
+        "command_source.identity.json": "801f99f9d89e3767eb857b25498291f95235d641dadcc395838d8643d0e5085a",
+        "command_source.log": "5f2fe479fad1f29091d2dc9798cc15c196bd2d1ffd76380860d0e255347e0558",
+        "commands.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete": "6d617e4379f367739acc1cac1dea8988f5bb97f36e372c7408245c6851e38adf",
+        "container.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "corridor_world.pgm": "d595342294f60f2147e39138470fd4bfa842c75b63a76760a830d94236277855",
+        "corridor_world.yaml": "f47043ff399b15f5e986b9ad9f760c15d244878e792ef6107134880e96834159",
+        "gate.json": "e891788e854c8c8a928f3aa825c726da13498620bc67a03e7a7f242b1de098ec",
+        "gate.jsonl": "330c6f186addcf012c698d18781e47491875b6e6d1ca25f8881e5162a6ebda5b",
+        "mode": "ba9c736f19e7f60b7f6764adb0b7908c0a2b394e09b6c09863528c7f2bc86095",
+        "params.json": "9749d0409462a4c9cc8d66602e018d379345fa1945443714fae41f6ccc69c783",
+        "path.json": "1b08471c8886abcd2504c78fc05ac62825fc64b077525cdb6ecf02257f277d98",
+        "request.json": "fa0c39bc288270f0b01e1b90a7407f60c24a1a47c93a9a9923bf9cd26a8b1297",
+        "result.json": "a4e1983ef5612e49a47c87635d3dcded05fd4dc619c4842f422e71ce2e6f86bb",
+        "seed.json": "0bb84b3ce01ed4c8dfe0fdb74f2f33d47d04a8621812547222b4879c7437f873",
+        "terminal.json": "a4e1983ef5612e49a47c87635d3dcded05fd4dc619c4842f422e71ce2e6f86bb",
+        "tf.jsonl": "e38101be97d7f5777e3788c61ba34d42a92d0fc50df9f8aefc8e5ca5eda4f19b",
+        "timeline.jsonl": "44bf385cbdb7b829a0dc7c5c5129037ee2c2551557d59cbe0eb3456e2a278747",
+        "validated.json": "cb7952372d60c058c328ec53e4318c9348cec1491022293feeb6103119c374f0",
+        "world_start_pose.json": "f6f59489a8983d201dd2425400bd6dbaa8dd6bc1e81a2fea0b25f2908827179b"
+      }
+    },
+    "T3": {
+      "episode": "CH3_V3D_DIAG_R3_T3_R1",
+      "cleanup": {
+        "failed": [],
+        "roles": [
+          "benchmark"
+        ]
+      },
+      "container_removed": true,
+      "reap": {
+        "kind": "REAP",
+        "t": 35367768084873,
+        "role": "benchmark",
+        "code": 0,
+        "empty": true
+      },
+      "state": "HOLD",
+      "passed": 0,
+      "rounds": 134,
+      "final_states": {
+        "/amcl": "unconfigured",
+        "/bt_navigator": "inactive",
+        "/controller_server": "active",
+        "/map_server": "inactive",
+        "/planner_server": "inactive"
+      },
+      "messages": [
+        "[lifecycle_manager-10] [ERROR] [1798119364.444971994] [lifecycle_manager_localization]: Failed to change state for node: map_server. Exception: map_server/get_state service client: async_send_request failed.",
+        "[planner_server-13] [ERROR] [1798119425.057889301] [global_costmap.global_costmap]: Failed to activate global_costmap because transform from base_link to map did not become available before timeout"
+      ],
+      "sha256": {
+        "alignment.json": "736c91de1526db00fc4a65c0306911db317e04bfb5791ffc121528af9ab1ccdd",
+        "amcl.yaml": "efe2dfecc1e103cb37037f616ec7f02963a23e9a844b4c4f7ec888ae53e3ec73",
+        "benchmark.identity.json": "fe154673d310c4546d3645011af96a2e3a044405f97b5473bbc65298197d672a",
+        "benchmark.log": "784b0b65efcc2f8ccccaf8123d5ac60ae3dd04721a3edc0a02aa8c9baecc5b51",
+        "cid": "1e8c42346f1407261d901cecfc8ed3b50abd8b166d26ba98cda9a3d9a7440d10",
+        "cleanup.json": "c81138176d2b4a4d5db4e4ff2de90e1316c50a0463223d5fad3a43a32a190ac5",
+        "closing.json": "4eb88fa21a133222b1fe9ee9786529d64c9e020e719240ad00f60d73d3697549",
+        "container.log": "ee0e483f8ff64c5e4d1f6377d8a151aa5fa291dbada5a112c916778002eba102",
+        "corridor_world.pgm": "d595342294f60f2147e39138470fd4bfa842c75b63a76760a830d94236277855",
+        "corridor_world.yaml": "f47043ff399b15f5e986b9ad9f760c15d244878e792ef6107134880e96834159",
+        "gate.json": "64e4affd2f05964047d2eb3b873f7cb4b3f7525175c4c38097c4a8e0a0ff8819",
+        "gate.jsonl": "1e0142f76ec2c218a613adf8b9ecc0f106aadf8151aefc3821d39fa007657708",
+        "mode": "ba9c736f19e7f60b7f6764adb0b7908c0a2b394e09b6c09863528c7f2bc86095",
+        "request.json": "fe3f602ddc1b05e0779010cfa2a9dcc97701538932ac4bc83d276c2e2f2c6d70",
+        "seed.json": "a688e6292a77faba3711fabcf7d59b2187f8ce8c9c70ca8926cf02a840c1cf67",
+        "timeline.jsonl": "c5d21dada3a08919874f2e681eca85f91a65efc70e0f5514f56d3aa0d7e43402",
+        "world_start_pose.json": "8f30e538ae171f3fc7db6895f88f5f887ed85c17e201cd4792b06862cd83b7d1"
+      }
+    }
+  }
+}
