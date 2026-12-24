@@ -1,0 +1,192 @@
+{
+  "probes": {
+    "CH3_V3C_T1_R1": {
+      "state": "PLAN_PASS",
+      "points": 558,
+      "submitted": 0,
+      "path_check": {
+        "offset_m": 0.0,
+        "planner_tolerance_m": 0.5,
+        "arrival_tolerance_m": 0.15,
+        "outside_arrival_radius": false
+      }
+    },
+    "CH3_V3C_T2_R1": {
+      "state": "PLAN_PASS",
+      "points": 200,
+      "submitted": 0,
+      "path_check": {
+        "offset_m": 0.0,
+        "planner_tolerance_m": 0.5,
+        "arrival_tolerance_m": 0.15,
+        "outside_arrival_radius": false
+      }
+    },
+    "CH3_V3C_T3_R1": {
+      "state": "PLAN_PASS",
+      "points": 217,
+      "submitted": 0,
+      "path_check": {
+        "offset_m": 0.0,
+        "planner_tolerance_m": 0.5,
+        "arrival_tolerance_m": 0.15,
+        "outside_arrival_radius": false
+      }
+    },
+    "CH3_V3C_T4_R1": {
+      "state": "PLAN_PASS",
+      "points": 504,
+      "submitted": 0,
+      "path_check": {
+        "offset_m": 0.0,
+        "planner_tolerance_m": 0.5,
+        "arrival_tolerance_m": 0.15,
+        "outside_arrival_radius": false
+      }
+    },
+    "CH3_V3C_T5_R1": {
+      "state": "PLAN_PASS",
+      "points": 170,
+      "submitted": 0,
+      "path_check": {
+        "offset_m": 0.0,
+        "planner_tolerance_m": 0.5,
+        "arrival_tolerance_m": 0.15,
+        "outside_arrival_radius": false
+      }
+    },
+    "CH3_V3C_T6_R1": {
+      "state": "PLAN_PASS",
+      "points": 141,
+      "submitted": 0,
+      "path_check": {
+        "offset_m": 0.0,
+        "planner_tolerance_m": 0.5,
+        "arrival_tolerance_m": 0.15,
+        "outside_arrival_radius": false
+      }
+    }
+  },
+  "request": {
+    "task": "T6",
+    "repeat": 1,
+    "episode_id": "CH3_V3C_T6_R1",
+    "scene": "bookstore",
+    "seed": 730061,
+    "world_pose": [
+      -3.973,
+      -4.746,
+      -1.319
+    ],
+    "z": 0.11,
+    "start": [
+      -3.973,
+      -4.746,
+      -1.319
+    ],
+    "goal": [
+      -2.256,
+      -5.365,
+      -0.166
+    ],
+    "map_file": "bookstore_world.yaml",
+    "world_sha": "ff40af6491f64be438fbf6d40298d981ef7a5f5ffb7f4489aeee00d885121498"
+  },
+  "params": {
+    "controller_server": {
+      "controller_frequency": 12.5,
+      "min_x_velocity_threshold": 0.03,
+      "min_theta_velocity_threshold": 0.05,
+      "FollowPath.plugin": "nav2_mppi_controller::MPPIController",
+      "FollowPath.critics": [
+        "ConstraintCritic",
+        "CostCritic",
+        "GoalCritic",
+        "GoalAngleCritic",
+        "PathAlignCritic",
+        "PathFollowCritic",
+        "PathAngleCritic",
+        "PreferForwardCritic",
+        "ProgressRecoveryCritic",
+        "AdaptiveClearanceCritic"
+      ],
+      "FollowPath.time_steps": 30,
+      "FollowPath.model_dt": 0.08,
+      "FollowPath.batch_size": 700,
+      "FollowPath.iteration_count": 1,
+      "FollowPath.vx_min": 0.0,
+      "FollowPath.vx_max": 0.75,
+      "FollowPath.motion_model": "DiffDrive",
+      "FollowPath.temperature": 0.3,
+      "FollowPath.ConstraintCritic.cost_weight": 4.0,
+      "FollowPath.CostCritic.cost_weight": 3.0,
+      "FollowPath.GoalCritic.cost_weight": 5.0,
+      "FollowPath.GoalAngleCritic.cost_weight": 2.8,
+      "FollowPath.PathAlignCritic.cost_weight": 8.0,
+      "FollowPath.PathFollowCritic.cost_weight": 5.0,
+      "FollowPath.PathAngleCritic.cost_weight": 2.0,
+      "FollowPath.PreferForwardCritic.cost_weight": 8.0,
+      "FollowPath.ProgressRecoveryCritic.cost_weight": 1.0,
+      "FollowPath.AdaptiveClearanceCritic.cost_weight": 1.0,
+      "general_goal_checker.xy_goal_tolerance": 0.15,
+      "general_goal_checker.yaw_goal_tolerance": 0.12
+    },
+    "velocity_smoother": {
+      "deadband_velocity": [
+        0.03,
+        0.0,
+        0.08
+      ]
+    },
+    "local_costmap/local_costmap": {
+      "inflation_layer.inflation_radius": 0.32,
+      "inflation_layer.cost_scaling_factor": 8.0
+    },
+    "global_costmap/global_costmap": {
+      "inflation_layer.inflation_radius": 0.7,
+      "inflation_layer.cost_scaling_factor": 3.0
+    }
+  },
+  "cleanup": {
+    "failed": [],
+    "roles": [
+      "benchmark",
+      "command_source",
+      "observer"
+    ]
+  },
+  "start": 5.84,
+  "cycles": 1497,
+  "max_history": 49,
+  "gated": 1259,
+  "applied": 1259,
+  "safe": 881300,
+  "candidates": 881300,
+  "improved": 380386,
+  "intervals": [
+    [
+      11.24,
+      88.01,
+      1259
+    ]
+  ],
+  "active_commands": 1273,
+  "active_dead": 1267,
+  "recovery": {
+    "min": 0.186333248819,
+    "max": 1.47561230794,
+    "mean": 0.6502500980721517,
+    "mean_span": 0.8632244947556384
+  },
+  "angle": {
+    "min": 0.030814923346,
+    "max": 2.24545240402,
+    "mean": 0.40364878305081175,
+    "mean_span": 1.4434959499564535
+  },
+  "improvement_per_cycle": [
+    236.0,
+    302.13343923749005,
+    357.0
+  ]
+}

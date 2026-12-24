@@ -1,3 +1,6 @@
+#include <cstdlib>
+#include <fstream>
+#include <nav2_mppi_controller/critics/goal_angle_critic.hpp>
 #include "critics.hpp"
 #include <opencv2/imgproc.hpp>
 #include <pluginlib/class_list_macros.hpp>
@@ -5,6 +8,44 @@
 
 namespace mppi::critics {
 namespace {
+// Offline comparison at the same inputs. Frozen V2B GoalAngle parameters.
+struct AngleReference : GoalAngleCritic {
+  AngleReference() {
+    enabled_=true;
+    threshold_to_consider_=.5f;
+    weight_=2.8f;
+    power_=1;
+    symmetric_yaw_tolerance_=false;
+  }
+};
+void traceProgress(CriticData & d, double t, const std::vector<double> & delta,
+                   size_t improving, double weight, double maximum) {
+  static std::ofstream out("/episode/progress.csv", std::ios::app);
+  if (!out) return;
+  auto isolated=xt::xtensor<float,1>::from_shape({d.costs.size()});
+  isolated.fill(0.f);
+  CriticData copy{d.state,d.trajectories,d.path,d.goal,isolated,d.model_dt,
+      d.fail_flag,d.goal_checker,d.motion_model,d.path_pts_valid,d.furthest_reached_path_point};
+  AngleReference reference;
+  reference.score(copy);
+  const bool applied=improving!=0;
+  size_t count=0;
+  double sum=0, angleSum=0;
+  double minimum=maximum, low=1e9, high=0;
+  for (size_t i=0;i<delta.size();++i) {
+    if (delta[i]<0) continue;
+    ++count;
+    sum+=weight*delta[i];
+    angleSum+=isolated(i);
+    minimum=std::min(minimum,delta[i]);
+    low=std::min(low,double(isolated(i)));
+    high=std::max(high,double(isolated(i)));
+  }
+  out.precision(12);
+  out<<t<<","<<applied<<","<<count<<","<<delta.size()<<","<<(applied?weight*minimum:0)
+     <<","<<(applied?weight*maximum:0)<<","<<(count?low:0)<<","<<high
+     <<","<<improving<<","<<(applied?sum/count:0)<<","<<(count?angleSum/count:0)<<std::endl;
+}
 using Map = nav2_costmap_2d::Costmap2D;
 double wrap(double a) {return std::remainder(a,2*M_PI);}
 double sq(double a) {return a*a;}
@@ -29,21 +70,38 @@ struct Field {
 }
 
 void History::reset() {commands.clear(); ++epoch;}
-void History::status(const Status & msg) {
+// FollowPath is replaced at every replan. Only the parent goal owns the window.
+void History::expire(double t) {
+  if (inactive_since && (t < *inactive_since || t-*inactive_since > .25)) {
+    reset();
+    inactive_since.reset();
+  }
+}
+
+void History::status(const Status & msg, double t, bool navigation) {
   std::lock_guard lock(mutex);
   const action_msgs::msg::GoalStatus * active=nullptr;
   for (const auto & s:msg.status_list) {
     if (s.status!=s.STATUS_EXECUTING) continue;
-    if (active) {executing=false; reset(); return;}
+    if (active) {active=nullptr; break;}  // ambiguous: inhibit scoring immediately
     active=&s;
   }
-  if (!active || !executing || uuid!=active->goal_info.goal_id.uuid) reset();
+  if (navigation) {
+    if (!active || !navigating || uuid!=active->goal_info.goal_id.uuid) reset();
+    navigating=active!=nullptr;
+    if (active) uuid=active->goal_info.goal_id.uuid;
+    return;
+  }
+  expire(t);
+  if (active) inactive_since.reset();
+  else if (executing) inactive_since=t;
   executing=active!=nullptr;
-  if (active) uuid=active->goal_info.goal_id.uuid;
 }
 void History::observe(double t,bool controller,double v,double w) {
   std::lock_guard lock(mutex);
-  if (!controller || !executing) {reset(); return;}
+  expire(t);
+  if (!controller || !navigating) {reset(); return;}
+  if (!executing) return;
   if (!commands.empty() && (t<commands.back().t || t-commands.back().t>.25)) reset();
   commands.push_back({t,(v!=0 || w!=0) && std::abs(v)<.03 && std::abs(w)<.08});
   while (commands.size()>1 && commands[1].t<=t-2.) commands.pop_front();
@@ -52,10 +110,14 @@ void History::observe(double t,bool controller,double v,double w) {
 void ProgressRecoveryCritic::initialize() {
   auto node=parent_.lock();
   clock_=node->get_clock();
+  trace_=std::getenv("CH3_TRACE_PROGRESS")!=nullptr;
   parameters_handler_->getParamGetter(name_)(weight_,"cost_weight",1.f);
   status_=node->create_subscription<Status>("/follow_path/_action/status",
     rclcpp::QoS(1).reliable().transient_local(),
-    [h=history](const Status & s){h->status(s);});
+    [h=history,c=clock_](const Status & s){h->status(s,c->now().seconds());});
+  navigation_=node->create_subscription<Status>("/navigate_to_pose/_action/status",
+    rclcpp::QoS(1).reliable().transient_local(),
+    [h=history,c=clock_](const Status & s){h->status(s,c->now().seconds(),true);});
   cmd_=node->create_subscription<Twist>("/cmd_vel_nav",rclcpp::SensorDataQoS(),
     [h=history,weak=parent_](const Twist & msg,const rclcpp::MessageInfo & info){
       auto n=weak.lock();
@@ -75,17 +137,20 @@ void ProgressRecoveryCritic::initialize() {
 
 bool ProgressRecoveryCritic::stalled(Sample p,double gx,double gy) {
   std::lock_guard lock(history->mutex);
+  history->expire(p.t);
   const auto & c=history->commands;
-  if (epoch_!=history->epoch || std::hypot(gx-gx_,gy-gy_)>.05 ||
-      (!poses_.empty() && (p.t<poses_.back().t || p.t-poses_.back().t>.25 ||
-      std::hypot(p.x-poses_.back().x,p.y-poses_.back().y)>.20))) {
+  if ((!poses_.empty() && (std::hypot(gx-gx_,gy-gy_)>.05 ||
+      p.t<poses_.back().t || p.t-poses_.back().t>.25 ||
+      std::hypot(p.x-poses_.back().x,p.y-poses_.back().y)>.20)) ||
+      (!c.empty() && p.t-c.back().t>.25)) history->reset();
+  if (poses_.empty() || epoch_!=history->epoch) {
     poses_.clear(); sign_=0;
     epoch_=history->epoch; gx_=gx; gy_=gy;
   }
   if (poses_.empty() || p.t>poses_.back().t) poses_.push_back(p);
   while (poses_.size()>1 && poses_[1].t<=p.t-2.) poses_.pop_front();
   auto a=poses_.front();
-  if (!history->executing || c.empty() || p.t-c.back().t>.25 || p.t<c.back().t ||
+  if (!history->navigating || !history->executing || c.empty() || p.t-c.back().t>.25 || p.t<c.back().t ||
       p.t-c.front().t<2 || p.t-a.t<2 || std::hypot(p.x-a.x,p.y-a.y)>=.05 ||
       std::abs(wrap(p.yaw-a.yaw))>=5*M_PI/180) return false;
   return 5*std::count_if(c.begin(),c.end(),[](auto & v){return v.dead;})>=4*long(c.size());
@@ -97,7 +162,15 @@ void ProgressRecoveryCritic::score(CriticData & d) {
   const double t=now(), x=p.position.x,y=p.position.y,yaw=tf2::getYaw(p.orientation);
   const double gx=d.goal.position.x,gy=d.goal.position.y;
   const double r=std::hypot(gx-x,gy-y), beta=wrap(std::atan2(gy-y,gx-x)-yaw);
-  if (!stalled({t,x,y,yaw},gx,gy) || r<=.15 || r>.50 || std::abs(beta)<M_PI/3) {
+  const bool stuck=stalled({t,x,y,yaw},gx,gy);
+  if (trace_) {
+    static std::ofstream calls("/episode/cycles.csv",std::ios::app);
+    std::lock_guard lock(history->mutex);
+    calls.precision(12);
+    calls<<t<<","<<r<<","<<beta<<","<<history->executing<<","<<history->commands.size()
+         <<","<<history->navigating<<","<<history->epoch<<","<<stuck<<std::endl;
+  }
+  if (!stuck || r<=.15 || r>.50 || std::abs(beta)<M_PI/3) {
     sign_=0; return;
   }
   auto & tr=d.trajectories;
@@ -111,7 +184,7 @@ void ProgressRecoveryCritic::score(CriticData & d) {
   std::vector<double> delta(d.costs.size(),-1);
   int preferred=beta>0?1:-1;
   if (sign_ && t<until_ && std::abs(beta)>170*M_PI/180) preferred=sign_;
-  bool feasible=false;
+  size_t improving=0;
   double largest=0;
   for (size_t i=0;i<delta.size();++i) {
     size_t j=0;
@@ -125,11 +198,12 @@ void ProgressRecoveryCritic::score(CriticData & d) {
       dead+=std::abs(d.state.cvx(i,j))<.03 && std::abs(d.state.cwz(i,j))<.08;
       if (j) rough+=sq(d.state.cwz(i,j)-d.state.cwz(i,j-1));
     }
-    feasible|=preferred*turn>0 && residual<std::abs(beta) && dead<k+1;
+    improving+=preferred*turn>0 && residual<std::abs(beta) && dead<k+1;
     delta[i]=(dead+.1*rough)/(k+1)+residual/M_PI+std::max(0.,-preferred*turn);
     largest=std::max(largest,delta[i]);
   }
-  if (!feasible) {sign_=0; return;}
+  if (trace_) traceProgress(d,t,delta,improving,weight_,largest);
+  if (!improving) {sign_=0; return;}
   if (sign_!=preferred || t>=until_) {sign_=preferred; until_=t+.5;}
   for (size_t i=0;i<delta.size();++i)
     d.costs(i)+=weight_*(delta[i]<0?largest:delta[i]);

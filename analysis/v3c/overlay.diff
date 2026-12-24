@@ -1,0 +1,22 @@
+--- a/scripts/plan.py
++++ b/scripts/plan.py
+@@ -49,3 +49,3 @@
+             suffix = '_P2' if mode == 'probe' and key == 'T1' and i == 1 else ''
+-            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3B_{key}_R{i}",
++            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3C_{key}_R{i}",
+                                scene=scene, seed=730000+10*n+i, world_pose=spec['start'],
+--- a/scripts/runner.py
++++ b/scripts/runner.py
+@@ -19,2 +19,3 @@
+ export PYTHONDONTWRITEBYTECODE=1
++export CH3_TRACE_PROGRESS=1
+ """
+--- a/scripts/ch3_batch.py
++++ b/scripts/ch3_batch.py
+@@ -89,4 +89,4 @@
+         if mode=="drive":
+-            manifest=[r for r in manifest if r["repeat"]==1 and r["task"] in ("T1","T3","T4","T6")]
+-            check([r["task"] for r in manifest]==["T1","T3","T4","T6"], "SMOKE_SCOPE")
++            manifest=[r for r in manifest if r["repeat"]==1 and r["task"]=="T6"]
++            check([r["task"] for r in manifest]==["T6"], "SMOKE_SCOPE")
+         if mode=='probe':

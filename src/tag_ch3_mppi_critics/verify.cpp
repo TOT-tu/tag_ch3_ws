@@ -19,7 +19,19 @@ struct Recovery : ProgressRecoveryCritic {
     Status s;
     s.status_list.resize(1);
     s.status_list[0].status=2;
-    history->status(s);
+    history->status(s,time,true);
+    history->status(s,time);
+  }
+  void update(int id,bool nav=false) {
+    Status s;
+    if (id>=0) {
+      s.status_list.resize(1);
+      s.status_list[0].status=2;
+      s.status_list[0].goal_info.goal_id.uuid[0]=id;
+    }
+    history->status(s,time,nav);
+  }
+  bool empty() const {return history->commands.empty();
   }
   void tick(CriticData & d,double v=.01,bool own=true) {
     time+=.08;
@@ -62,6 +74,53 @@ int main() {
     }
   }
   auto zero=[&]{for (auto c:costs) assert(c==0);};
+  {
+    Recovery test(map);
+    for (int i=0;i<=26;++i) {
+      if (i==12 || i==24) test.update(-1);
+      if (i==13 || i==25) test.update(i);
+      costs.fill(0);
+      test.tick(d);
+      if (i<25) zero();
+    }
+    assert(costs(0)<costs(1));
+    auto inhibited=[&] {costs.fill(0); test.score(d); zero();};
+    auto accumulate=[&] {
+      for (int i=0;i<31;++i) {costs.fill(0); test.tick(d);}
+      assert(costs(0)<costs(1));
+    };
+    test.update(-1);
+    inhibited();
+    test.time+=.1;
+    test.update(42);
+    test.tick(d);
+    assert(costs(0)<costs(1));
+    test.update(43);
+    costs.fill(0); test.tick(d);
+    assert(costs(0)<costs(1));
+    goal.position.x-=.06;
+    inhibited(); assert(test.empty());
+    goal.position.x+=.06;
+    accumulate();
+    test.update(2,true);
+    inhibited(); assert(test.empty());
+    accumulate();
+    costs.fill(0); test.tick(d,0,false);
+    zero(); assert(test.empty());
+    accumulate();
+    test.update(-1);
+    test.time+=.26;
+    test.update(44);
+    assert(test.empty()); inhibited();
+    accumulate();
+    state.pose.pose.position.x=.21;
+    inhibited(); assert(test.empty());
+    state.pose.pose.position.x=0;
+    accumulate();
+    test.time+=.26;
+    inhibited(); assert(test.empty());
+    std::cout<<"replan continuity, gaps, parent, endpoint, takeover, pose and stream PASS"<<std::endl;
+  }
   for (int i=0;i<35;++i) recovery.tick(d,.3);
   zero();
   auto warm=[&] {

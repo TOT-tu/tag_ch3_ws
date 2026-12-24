@@ -13,10 +13,12 @@ struct History {
   std::mutex mutex;
   std::deque<Command> commands;
   std::array<uint8_t,16> uuid{};
-  bool executing = false;
+  bool navigating = false, executing = false;
+  std::optional<double> inactive_since;
+  void expire(double t);
   unsigned epoch = 0;
   void reset();
-  void status(const Status & msg);
+  void status(const Status & msg, double t, bool navigation=false);
   void observe(double t, bool controller, double v, double w);
 };
 
@@ -28,9 +30,10 @@ protected:
   std::shared_ptr<History> history = std::make_shared<History>();
   virtual double now() const {return clock_->now().seconds();}
 private:
+  bool trace_=false;
   rclcpp::Clock::SharedPtr clock_;
   rclcpp::Subscription<Twist>::SharedPtr cmd_;
-  rclcpp::Subscription<Status>::SharedPtr status_;
+  rclcpp::Subscription<Status>::SharedPtr status_, navigation_;
   struct Sample { double t,x,y,yaw; };
   std::deque<Sample> poses_;
   unsigned epoch_ = 0;

@@ -1,0 +1,17 @@
+{
+  "pid": 97947,
+  "phase": "drive",
+  "completed": [
+    "CH3_V3C_T6_R1"
+  ],
+  "started": 1798117334.9985166,
+  "state": "COMPLETE",
+  "updated": 1798117479.1212065,
+  "revision": "e51fda27baeb2db0c30e8a7524c0cd6a358c22546b230c98a12c1509d1cd0107:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:9584edcf94fcd892cab2376f13142c200d9f06774489962f4f6b152b70d48dde",
+  "current": null,
+  "last": "SUCCEEDED",
+  "archive": {
+    "files": 47,
+    "sha256": "576a0ce921078c8041ad8ec2b9bb5cd064807babd606154cc1c9dfd8c7fd5bfb"
+  }
+}

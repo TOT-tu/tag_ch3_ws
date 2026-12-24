@@ -1,0 +1,50 @@
+{
+  "episodes": 1,
+  "success_rate": 1.0,
+  "trials": [
+    {
+      "episode_id": "CH3_V3C_T6_R1",
+      "revision": "e51fda27baeb2db0c30e8a7524c0cd6a358c22546b230c98a12c1509d1cd0107:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:9584edcf94fcd892cab2376f13142c200d9f06774489962f4f6b152b70d48dde",
+      "state": "SUCCEEDED",
+      "timeout": false,
+      "success": true,
+      "sim_s": 92.69,
+      "nav_wall_s": 123.134676565,
+      "session_wall_s": 138.705604046,
+      "position_error_m": 0.017743319824625913,
+      "yaw_error_rad": 0.09511578964711746,
+      "recoveries": 5,
+      "gid": {
+        "python_count": 1533,
+        "cpp_count": 1533,
+        "matched": 1533,
+        "missing": 0,
+        "extra": 0,
+        "sequence_holes": 0,
+        "coverage": 1.0,
+        "attribution": 1.0,
+        "sources": {
+          "controller_server": 1502,
+          "behavior_server": 31
+        }
+      },
+      "deadband_count": 1296,
+      "deadband_ratio": 0.8454011741682974,
+      "angular_reversals": 4,
+      "angular_total_variation": 20.093744226172568,
+      "linear_total_variation": 2.113796898786954,
+      "source_time_nonpositive_steps": 0,
+      "distance_m": 3.0735724213274906,
+      "tf_max_gap_s": 0.14,
+      "tf_gap_over_1s_count": 0,
+      "tf_max_age_s": 0.06,
+      "tf_hz": 10.0,
+      "windows_20s": 728,
+      "stalled_windows": 653,
+      "min_clearance_bound_m": 0.10831741434009844,
+      "door_samples": 0,
+      "door_mean_abs_offset_m": null,
+      "runner_wall_s": 141.23064457199507
+    }
+  ]
+}
