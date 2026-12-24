@@ -4,8 +4,8 @@ from __future__ import annotations
 import argparse, json, re
 from pathlib import Path
 
-NODES = ("/planner_server", "/controller_server", "/bt_navigator")
-SCHEMA = "tag_ch2_persistent_lifecycle_gate_v1"
+NODES = ("/planner_server", "/controller_server", "/bt_navigator", "/map_server", "/amcl")
+SCHEMA = "tag_ch3_persistent_lifecycle_gate_v2"
 
 class GateResultInvalid(ValueError):
     pass

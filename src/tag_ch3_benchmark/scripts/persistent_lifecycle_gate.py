@@ -4,11 +4,8 @@ from __future__ import annotations
 import argparse, json, os, signal, sys, time, uuid
 from pathlib import Path
 
-NODES = {
-    "/planner_server": "/planner_server/get_state",
-    "/controller_server": "/controller_server/get_state",
-    "/bt_navigator": "/bt_navigator/get_state",
-}
+from lifecycle_gate_result import NODES as REQUIRED, SCHEMA
+NODES = {name: name + "/get_state" for name in REQUIRED}
 ACTIVE = 3
 
 def make_phase_deadline(clock, limit):
@@ -24,7 +21,7 @@ def record(path, value):
         f.write(json.dumps(value, sort_keys=True) + "\n")
 
 def evaluate_round(responses):
-    """A round passes only when all three fresh responses are ACTIVE."""
+    """A round passes only when all five fresh responses are ACTIVE."""
     if set(responses) != set(NODES):
         return False
     return all(item.get("ok") and item.get("state_id") == ACTIVE for item in responses.values())
@@ -57,11 +54,11 @@ def run_ros(args):
         stop = True
     signal.signal(signal.SIGTERM, on_signal); signal.signal(signal.SIGINT, on_signal)
     out = Path(args.output); out.parent.mkdir(parents=True, exist_ok=True)
-    summary = {"schema": "tag_ch2_persistent_lifecycle_gate_v1", "run_id": args.run_id,
+    summary = {"schema": SCHEMA, "run_id": args.run_id,
                "status": "RUNNING", "mode": "persistent", "nodes": list(NODES),
                "rounds": [], "initial_deadline_s": args.initial_deadline_s,
                "final_deadline_s": args.final_deadline_s, "request_timeout_s": args.request_timeout_s}
-    rclpy.init(args=None); context = rclpy.get_default_context(); node = Node("tag_ch2_lifecycle_gate")
+    rclpy.init(args=None); context = rclpy.get_default_context(); node = Node("tag_ch3_lifecycle_gate")
     clients = {n: node.create_client(GetState, srv) for n, srv in NODES.items()}
     first_active = None; first_active_mono_ns = None
     def round_query(index, phase, phase_deadline):

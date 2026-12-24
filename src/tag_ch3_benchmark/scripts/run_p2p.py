@@ -1,6 +1,7 @@
 """Jazzy container entry. Exactly one planning probe or one pre-qualified task."""
 import json
 import math
+from evidence import Track, planar
 import time
 import yaml
 from plan import (ROOT, jobs, check, expected_params, validate_parameters, verify_pose,
@@ -38,6 +39,9 @@ class Client:
         self.session,self.node,self.ros=session,node,rclpy
         self.buf=Buffer()
         self.listener=TransformListener(self.buf,node)
+        self.track = Track(E, session.r)
+        self.recording = False
+        self.timer = node.create_timer(0.1, lambda: self.sample())
         self.plan_client=ActionClient(node,ComputePathToPose,'compute_path_to_pose')
         self.nav_client=ActionClient(node,NavigateToPose,'navigate_to_pose')
         self.stamps={}
@@ -119,16 +123,27 @@ class Client:
                     and self.buf.can_transform('map','base_footprint',self.ros.time.Time())
                     and self.plan_client.server_is_ready() and self.nav_client.server_is_ready())
         self.wait(fresh,60,'READINESS')
+        if not self.recording:
+            self.sample('READY')
+            self.recording = True
+            self.wait(lambda: self.track.count >= 2, 3, 'TF_NOT_ADVANCING')
         check(not self.status,'PRESTART_ACTION')
         self.session.alive()
 
+    def sample(self, event=None, **fields):
+        if not self.recording and event is None:
+            return
+        now = self.node.get_clock().now().nanoseconds
+        t = self.buf.lookup_transform('map', 'base_footprint', self.ros.time.Time())
+        at = self.ros.time.Time.from_msg(t.header.stamp)
+        chain = dict(map_base=planar(t),
+                     map_odom=planar(self.buf.lookup_transform('map', 'odom', at)),
+                     odom_base=planar(self.buf.lookup_transform('odom', 'base_footprint', at)))
+        self.track.record(now, at.nanoseconds, chain, event, **fields)
+        return chain['map_base']
+
     def pose(self):
-        t=self.buf.lookup_transform('map','base_footprint',self.ros.time.Time())
-        stamp=t.header.stamp
-        age=self.node.get_clock().now().nanoseconds/1e9-stamp.sec-stamp.nanosec*1e-9
-        check(-1.1<=age<1.0,'STALE_TF')
-        p,q=t.transform.translation,t.transform.rotation
-        return [p.x,p.y,math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))]
+        return self.sample('POSE_CHECK')
 
     def readback(self):
         from rcl_interfaces.srv import GetParameters
@@ -154,6 +169,8 @@ class Client:
         return g
 
     def action(self,client,request,timeout):
+        phase = 'PLAN' if client is self.plan_client else 'NAV'
+        self.sample(phase + '_REQUEST')
         fut=client.send_goal_async(request)
         self.wait(fut.done,10,'GOAL_REPLY')
         self.active=fut.result()
@@ -162,14 +179,18 @@ class Client:
         trace('ACCEPTED',uuid=uid)
         future=self.active.get_result_async()
         try:
+            self.sample(phase + '_ACCEPTED', uuid=uid)
             self.wait(future.done,timeout,'ACTION_TIMEOUT')
         except Exception:
             if not future.done():
+                self.timer.cancel()
                 cancel=self.active.cancel_goal_async()
                 self.wait(lambda:cancel.done() and future.done(),12,'UNCERTAIN_TERMINAL')
+                self.sample(phase + '_CANCEL_TERMINAL', uuid=uid, status=future.result().status)
                 trace('CANCEL_TERMINAL',uuid=uid,status=future.result().status)
             raise
         result=future.result()
+        self.sample(phase + '_TERMINAL', uuid=uid, status=result.status)
         trace('TERMINAL',uuid=uid,status=result.status)
         return uid,result
 
@@ -185,10 +206,12 @@ class Client:
 
     def navigate(self):
         from nav2_msgs.action import NavigateToPose
+        self.sample('START_ATTEMPT')
         trace('START_ATTEMPT',sim_ns=self.node.get_clock().now().nanoseconds)
         uid,result=self.action(self.nav_client,NavigateToPose.Goal(pose=self.goal()),600)
         self.wait(lambda:self.status.get(uid)==result.status,5,'TERMINAL_STATUS')
         check(len(self.status)==1,'ACTION_COUNT')
+        self.sample('NAV_END', uuid=uid, status=result.status)
         trace('NAV_END',sim_ns=self.node.get_clock().now().nanoseconds)
         return uid,result.status,next(iter(self.status))
 

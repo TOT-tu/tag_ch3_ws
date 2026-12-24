@@ -47,6 +47,8 @@ class Session:
         r=self.r
         world='/opt/benchmark_ws/simulation/worlds/{0}/{0}.world'.format(r['scene'])
         check(sha(Path(world))==r['world_sha'],'WORLD')
+        from evidence import alignment
+        alignment(E, r)
         cfg=yaml.safe_load((ROOT/'config/amcl_localization.yaml').read_text())
         x,y,yaw=r['start']
         cfg['amcl']['ros__parameters']['initial_pose'].update(x=x,y=y,yaw=yaw)

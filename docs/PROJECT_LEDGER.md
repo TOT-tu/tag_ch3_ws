@@ -32,7 +32,7 @@
 - Jazzy 镜像 node.py 第 1583 行的静态注解只写单参。subscription.py 第 117–123 行通过绑定支持双参，executors.py 第 470–480 行向回调传递消息及信息。实际断网样本只有两个时间戳和两个序列号字段，Python 不可索引 publisher_gid。首次 C++ 测试取得 GID 但名称暂未发现，加入发现等待与即时重查后双来源首条消息通过。Python 先初始化端点，缺字段时写 UNKNOWN。以 C++ command_source.log 为来源证据，按时间戳、序号和速度联合比对，匹配歧义保留 UNKNOWN。无记录拒收，未知比例见 source_summary.json。合成测试不代表 Gazebo 中零丢数。
 - 先执行 README 的 build_source.sh 和 runner.py check --authorized。会话凭据有效 12 小时，镜像、代码和观察器指纹、启动 ID、桌面、认证文件路径和修改时间、显示套接字等必须匹配。无跳过选项。每局仍检查磁盘、桌面、独占和运行证据。实际 GPU 预检、24 次运行开销未实测。
 - Navfn GridBased.tolerance 为 0.50 m，作为本实验的欧氏终点偏移上限。起点仍为 0.15 m。成功路径偏移在 (0.15,0.50] m 时记录 path_check.offset_m 与 outside_arrival_radius，允许规划通过，仍向原目标导航。大于 0.50 m 时报告实值并停机。到达条件仍为 general_goal_checker 的 0.15 m 和 0.12 rad，规划成功不能算到达。
-- 当前 Persistent GetState 仅覆盖 planner_server、controller_server、bt_navigator。地图回读、初始位姿与 TF 另查。map_server、amcl 的独立 ACTIVE 回读和替换启动固定等待尚待评估，不在本轮三项改动内。
+- Persistent GetState 已覆盖 planner_server、controller_server、bt_navigator、map_server、amcl，生产回读待 V2B。新增 scripts/evidence.py 管理固定图和 TF 证据。sources.json 记录复制时的来源，生命周期脚本已有本地修改。
 
 ## 阶段交接
 
