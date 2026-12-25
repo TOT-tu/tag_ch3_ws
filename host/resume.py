@@ -78,7 +78,7 @@ def cold(d, r, mode=None):
     bench = (d/'benchmark.log').read_text()
     check(gate['run_id']==r['episode_id'] and gate['mode']=='persistent', 'GATE_ID')
     check(not re.search(r'MAP_READBACK|PARAMETER:|PARAM_SERVICE|No space left|Disk quota|'
-                        r'Failed to load map|Error loading map|InvalidParameter|MAP_CHANGED|NAV_CHANGED',
+                        r'Will not support aliasing|RCLInvalidROSArgsError|Failed to parse global arguments|Failed to load map|Error loading map|InvalidParameter|MAP_CHANGED|NAV_CHANGED',
                         log+bench, re.I), 'CONFIG_OR_DISK')
     if gate['status']=='FAIL':
         rounds = gate['rounds']

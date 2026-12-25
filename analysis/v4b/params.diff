@@ -1,0 +1,20 @@
+--- a/scripts/plan.py
++++ b/scripts/plan.py
+@@ -50 +50 @@
+-            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V4A_{GROUP}_{key}_R{i}",
++            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V4B_FIX1_{GROUP}_{key}_R{i}",
+@@ -86,5 +86,3 @@
+-    for key in ('plugin','critics','time_steps','model_dt','batch_size','iteration_count',
+-                'vx_min','vx_max','motion_model','temperature'):
+-        values['FollowPath.'+key]=follow[key]
+-    for key in follow['critics']:
+-        values[f'FollowPath.{key}.cost_weight']=follow[key]['cost_weight']
++    values["FollowPath.plugin"]=follow["plugin"]
++    for key,value in ctrl["progress_checker"].items():
++        values["progress_checker."+key]=value
+@@ -97,0 +97,5 @@
++    local=config["local_costmap"]["local_costmap"]["ros__parameters"]
++    for key in ("width","height","resolution","footprint","footprint_padding"):
++        groups["local_costmap/local_costmap"][key]=local[key]
++    for key in ("max_velocity","min_velocity"):
++        groups["velocity_smoother"][key]=config["velocity_smoother"]["ros__parameters"][key]

@@ -73,7 +73,7 @@ class Recovery(TestCase):
             self.run_gate()
 
     def test_config(self):
-        for err in ('MAP_READBACK','PARAMETER:x','No space left'):
+        for err in ('Will not support aliasing','RCLInvalidROSArgsError','Failed to parse global arguments','MAP_READBACK','PARAMETER:x','No space left'):
             (self.d/'container.log').write_text(err)
             with self.assertRaisesRegex(ValueError,'CONFIG_OR_DISK'):
                 self.run_gate()

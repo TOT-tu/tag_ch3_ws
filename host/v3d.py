@@ -10,7 +10,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 base = ROOT/'runs'/sys.argv[1]
-formal=sys.argv[1] in ('v4a_ablation/m1','v4a_ablation/m2','v4a_ablation/m3')
+formal=sys.argv[1] in ('v4b_baselines/recovery01/m4_dwb','v4b_baselines/recovery01/m5_rpp','v4a_ablation/m1','v4a_ablation/m2','v4a_ablation/m3')
 if not formal and sys.argv[1] not in ("v3d_t6_diag_r3","v3d_t6_verify","v3e_t6_verify","v3f_joint_smoke") or base.resolve()!=base:
     raise SystemExit("SCOPE")
 sys.path.insert(0,str(base/'overlay/src/tag_ch3_benchmark/scripts'))
