@@ -1,0 +1,210 @@
+--- a/scripts/eval49/transport.py
++++ b/scripts/eval49/transport.py
+@@ -9,11 +9,11 @@
+ 
+ ROOT = D.parents[1]
+ sys.path.insert(0,str(ROOT))
+-from scripts.c4.check_and_reserve_run_identity import reserve,DEFAULT_REGISTRY
++DEFAULT_REGISTRY = None
+ 
+-H = Path.home()
++H = ROOT.parent
+ WORK = H/'TAG_CH2_V649'
+-RUNS = H/"TAG_CH2_V650"/'runs'
++RUNS = H.parent/"pilot"
+ LOCK = H/'TAG_CH2_V645'
+ SETUP = '''set -e
+ umask 022
+@@ -21,6 +21,8 @@
+ source /opt/benchmark_ws/install/setup.bash
+ source /validation/install/setup.bash
+ source /work/install/local_setup.bash
++source /ch3/local_setup.bash
++export CH3_TRACE_PROGRESS=1
+ export PYTHONPATH=/src:/verified:$PYTHONPATH
+ export PYTHONDONTWRITEBYTECODE=1
+ '''
+@@ -28,7 +30,8 @@
+ glxinfo -B
+ touch /episode/write_probe
+ chown 1000:1000 /episode/write_probe
+-python3 -c "import episode, adapters, nav2_wfd.wavefront_frontier"
++python3 -c "import episode, adapters, side, nav2_wfd.wavefront_frontier"
++test "$(ros2 pkg prefix tag_ch3_mppi_critics)" = /ch3/tag_ch3_mppi_critics
+ test "$(ros2 pkg prefix frontier_exploration_ros2)" = /validation/install/frontier_exploration_ros2
+ test "$(ros2 pkg prefix explore_lite)" = /work/install/explore_lite
+ '''
+@@ -47,6 +50,8 @@
+     mounts = [(ROOT,'/src:ro'),(base/'deploy','/validation:ro'),
+               (WORK/'buildroot/install','/work/install:ro'),(D.parent/'e1','/verified:ro'),
+               ('/tmp/.X11-unix','/tmp/.X11-unix:rw'),(os.environ['XAUTHORITY'],'/tmp/c1_xauth:ro'),
++              (H/'plugin','/ch3:ro'),(H/'command_source','/command_source:ro'),
++              (H/(r['controller']+'.yaml'),'/opt/benchmark_ws/install/bme_ros2_navigation/share/bme_ros2_navigation/config/navigation.yaml:ro'),
+               (folder,'/episode:rw')]
+     env = ['DISPLAY=:0','XAUTHORITY=/tmp/c1_xauth','LIBGL_ALWAYS_SOFTWARE=0','QT_X11_NO_MITSHM=1',
+            'NVIDIA_DRIVER_CAPABILITIES=all','ROS_DOMAIN_ID=223','ROS_LOCALHOST_ONLY=0',
+@@ -67,8 +72,7 @@
+         sp.run(['sha256sum','--quiet','-c','deployment.sha256','install.sha256'],cwd=base,check=True)
+     sp.run(['sha256sum','--quiet','-c','external.sha256'],cwd=WORK,check=True)
+     (RUNS.parent/"probe").mkdir(exist_ok=True)
+-    for method in {METHODS[r["method"]]["deployment"]=="original" for r in rows}:
+-        r = next(x for x in rows if (METHODS[x["method"]]["deployment"]=="original")==method)
++    for r in rows:
+         sp.run(['docker','run','--rm',*flags(r,RUNS.parent/"probe"),SETUP+PROBE],check=True)
+         require(os.access(RUNS.parent/"probe/write_probe",os.W_OK),'EVIDENCE_WRITABLE')
+ 
+@@ -81,10 +85,10 @@
+     folder.mkdir()
+     ep = folder/'episode'
+     ep.mkdir()
+-    entry = reserve(n,r['episode_id'],folder,DEFAULT_REGISTRY)
++    entry = dict(request=r,folder=str(folder))
+     (folder/'reservation.json').write_text(json.dumps(entry))
+     write_request(ep,r)
+-    name = 'ch2-eval-'+n
++    name = 'ch3-v5a-'+n
+     cid = output('docker','create','--name',name,*flags(r,ep),SETUP+'exec python3 -u episode.py')
+     try:
+         state = json.loads(output('docker','inspect',cid))[0]
+--- a/scripts/eval49/contracts.py
++++ b/scripts/eval49/contracts.py
+@@ -25,33 +25,23 @@
+     return CONFIG['scenes'][r['scene']]
+ 
+ 
+-def plan(scene=None,block=None):
+-    with (D/'formal.csv').open() as f:
+-        rows = list(csv.DictReader(f))
+-    require(len(rows)==96 and len({(r['block'],r['method']) for r in rows})==96,'PLAN')
+-    selected = []
+-    for i,r in enumerate(rows):
+-        n = 650001+i
+-        spec = METHODS[r['method']]
+-        require(r['status']=='FORMAL_96' and int(r['order'])==i%4+1 and
+-                int(r['seed'])==20264801+i//4,'ORDER')
+-        r.update(run_id=n,slot=n,seed=int(r['seed']),episode_id=f"CH2_V650_{r['method']}_{n}")
+-        if 'implementation' in spec:
+-            r['implementation'] = spec['implementation']
+-        if (scene is None or scene==r['scene']) and (block is None or block==r['block']):
+-            selected.append(r)
+-    require(selected,'EMPTY_SELECTION')
+-    return selected
++def request(i,k=1):
++    require(i in range(1,5) and k in range(1,4),'BOUNDS')
++    n=351000+i
++    return dict(scene='bookstore' if i<3 else 'corridor',start='S0' if i<3 else 'C0',
++        block='B0-V5' if i<3 else 'C0-V5',method='O12' if i<3 else 'JDA',
++        seed=20265301+int(i>2),controller='M0' if i%2 else 'M3',status='PILOT',
++        slot=n,order=str(i),run_id=n+100*(k-1),
++        episode_id=f'CH3_V5A_P{i}'+(f'_P{k}' if k>1 else ''))
+ 
++def plan():
++    return [request(i) for i in range(1,5)]
+ 
+ def retry(r):
+-    require(r['slot']==r['run_id'],'RETRY_LIMIT')
+-    n = r['slot']+100
+-    return dict(r,run_id=n,recovery_of=r['slot'],episode_id=f"CH2_V650_{r['method']}_{n}")
+-
++    return request(int(r['order']),2+(r['run_id']-r['slot'])//100)
+ 
+ def validate_request(r):
+-    require(any(r==s or r==retry(s) for s in plan()),'NOT_AUTHORIZED')
+-    cfg = read(D.parent/'e2/config'/f"{r['scene']}_multistart_starts.json")
++    require(any(r==request(i,k) for i in range(1,5) for k in range(1,4)),'NOT_AUTHORIZED')
++    cfg=read(D.parent/'e2/config'/f"{r['scene']}_multistart_starts.json")
+     require(cfg['benchmark_image_id']==IMAGE and r['start'] in cfg['starts'],'IMAGE_OR_START')
+     return cfg
+--- a/scripts/eval49/runtime.py
++++ b/scripts/eval49/runtime.py
+@@ -87,6 +87,8 @@
+ 
+ 
+ def collectors(stack,ep,sha):
++    stack.launch("command_source","/command_source","--ros-args","-p","use_sim_time:=true")
++    stack.launch("side","python3",D/"side.py")
+     for key in ('metrics','nav_diagnostic'):
+         (E/key).mkdir()
+     stack.launch('collector','python3',E2/'collect_episode_metrics.py','--output',E/'metrics',
+@@ -97,6 +99,8 @@
+ 
+ 
+ def ready(stack,ep):
++    if not (E/"side_ready.json").is_file() or "COMMAND_SOURCE_READY" not in (E/"command_source.log").read_text():
++        return False
+     for key,path,flags in [
+         ('collector','metrics/collector_ready.json','event_subscription_ready sim_clock_ready episode_identity_ready map_ready numeric_tf_ready'),
+         ('observer','nav_diagnostic/observer_ready.json','subscriptions_created clock_ready')]:
+--- a/scripts/eval49/episode.py
++++ b/scripts/eval49/episode.py
+@@ -35,6 +35,7 @@
+         adapter.prepare(manifest)
+         pose_gate(r,cfg,a)
+         trace("READINESS_RPC",warnings=lifecycle(E))
++        save("world_start_pose.json",read(E/"gazebo_initial_entity_pose.json"))
+         adapter.gate()
+         try:
+             trace('START_ATTEMPT')
+--- a/scripts/e2/nav_stall_observer.py
++++ b/scripts/e2/nav_stall_observer.py
+@@ -205,7 +205,7 @@
+         f=lambda x:x is not None and time.monotonic_ns()-x<=5_000_000_000
+         if self.core.clock_valid and f(self.core.last_clock_receive_ns) and f(self.core.last_odom_receive_ns):self.write_ready("READY")
+     def spin(self):
+-        while self.rclpy.ok():
++        while self.rclpy.ok() and not self.stop_requested:
+             self.rclpy.spin_once(self.node, timeout_sec=0.2)
+     def close(self):self.core.close();self.node.destroy_node()
+ 
+@@ -213,14 +213,22 @@
+     ap=argparse.ArgumentParser();ap.add_argument("--output",required=True);ap.add_argument("--run-id",required=True);ap.add_argument("--episode-id",required=True);ap.add_argument("--config",required=True);ap.add_argument("--source-revision",default="");ap.add_argument("--synthetic-fixture",action="store_true");a=ap.parse_args()
+     if a.synthetic_fixture:o=PassiveObserver(a.output,a.run_id,a.episode_id,load_config(a.config));o.write_status("NOT_READY");o.close();return 0
+     try:
+-        import rclpy;rclpy.init();n=NavStallObserverNode(a.output,a.run_id,a.episode_id,load_config(a.config),a.source_revision)
++        import rclpy
++        from rclpy.signals import SignalHandlerOptions
++        rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
++        n=NavStallObserverNode(a.output,a.run_id,a.episode_id,load_config(a.config),a.source_revision)
++        n.stop_requested=False
+         def stop(*_):
+-            try: rclpy.try_shutdown()
+-            except Exception: pass
+-        signal.signal(signal.SIGINT,stop);signal.signal(signal.SIGTERM,stop)
+-        try: n.spin()
+-        except Exception: pass
+-        n.close()
++            n.stop_requested=True
++        signal.signal(signal.SIGINT,stop)
++        signal.signal(signal.SIGTERM,stop)
++        try:
++            n.spin()
++        finally:
++            try:
++                n.close()
++            finally:
++                rclpy.try_shutdown()
+     except Exception as exc:_atomic_json(Path(a.output)/"observer_ready.json",{"schema":"tag_ch2_nav_stall_observer_ready_v2","run_id":a.run_id,"episode_id":a.episode_id,"ready":False,"status":"START_FAILED","error":str(exc)});return 1
+     return 0
+ if __name__=="__main__":raise SystemExit(main())
+--- a/scripts/e2/multistart_contract.py
++++ b/scripts/e2/multistart_contract.py
+@@ -9,7 +9,7 @@
+ from typing import Any
+ 
+ 
+-WORLD_ROOT = Path("/home/robot/autonomous-exploration-demo-benchmark/simulation/worlds")
++WORLD_ROOT = Path(__file__).resolve().parents[3] / "worlds"
+ FROZEN = {
+     "bookstore": {
+         "starts": "4f6e2b6afcfc5a15bac4cb894af86d65c1e21f5b637311f8c30f5189701eac69",
+--- a/scripts/e2/scene_start_audit.py
++++ b/scripts/e2/scene_start_audit.py
+@@ -14,7 +14,7 @@
+ from scripts.e2.verify_bookstore_spawn_clearance import collision_boxes
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+-NAV = WORLD_ROOT.parent / "Week-7-8-ROS2-Navigation/bme_ros2_navigation/config/navigation.yaml"
++NAV = WORLD_ROOT.parent / "M0.yaml"
+ 
+ 
+ def rotate(vertices, x, y, yaw):

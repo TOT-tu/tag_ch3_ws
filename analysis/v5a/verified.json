@@ -1,0 +1,638 @@
+{
+  "CH3_V5A_P1": {
+    "metrics": {
+      "gid": {
+        "python_count": 1158,
+        "cpp_count": 1158,
+        "matched": 1158,
+        "missing": 0,
+        "extra": 0,
+        "sequence_holes": 0,
+        "coverage": 1.0,
+        "attribution": 1.0,
+        "sources": {
+          "controller_server": 1158
+        }
+      },
+      "tf_hz": 10.0,
+      "tf_max_gap": 0.10000000000000853,
+      "stamp_gap": 0.12000000000000455,
+      "stamp_reverse": 0,
+      "missing_feedback": [],
+      "missing_execution": [],
+      "cancels": 13,
+      "events": [],
+      "suspect": [],
+      "unclosed": null,
+      "explore": {
+        "controller_n": 900,
+        "dead": 0,
+        "dead_pct": 0.0,
+        "tv": 24.532281644642353,
+        "stall_s": 0,
+        "m": 35.296213730907176,
+        "s": 66.75999999999999,
+        "tv_m": 0.6950400355027494,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 0,
+        "change": {},
+        "active_cycles": 0
+      },
+      "return": {
+        "controller_n": 244,
+        "dead": 0,
+        "dead_pct": 0.0,
+        "tv": 7.873918239027262,
+        "stall_s": 0,
+        "m": 8.892873088915358,
+        "s": 17.310000000000002,
+        "tv_m": 0.885418937198352,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 0,
+        "change": {},
+        "active_cycles": 0
+      },
+      "total": {
+        "controller_n": 1144,
+        "dead": 0,
+        "dead_pct": 0.0,
+        "tv": 32.406199883669615,
+        "stall_s": 0,
+        "m": 44.189086819822535,
+        "s": 84.07,
+        "tv_m": 0.7333530112492096,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 0,
+        "change": {},
+        "active_cycles": 0
+      }
+    },
+    "receipt": {
+      "request": {
+        "scene": "bookstore",
+        "start": "S0",
+        "block": "B0-V5",
+        "method": "O12",
+        "seed": 20265301,
+        "controller": "M0",
+        "status": "PILOT",
+        "slot": 351001,
+        "order": "1",
+        "run_id": 351001,
+        "episode_id": "CH3_V5A_P1"
+      },
+      "starts": 1,
+      "actions": 14,
+      "reason": "EMPTY_VALID",
+      "large90": 2,
+      "reverse120": 1,
+      "explore_distance_m": 35.296213730907176,
+      "explore_time_s": 66.75999999999999,
+      "total_time_s": 84.07,
+      "return_time_s": 17.310000000000002,
+      "state": "RECORDED",
+      "warning": [
+        {
+          "node": "async_slam_toolbox_node",
+          "pid": 262,
+          "code": -6
+        },
+        {
+          "node": "gazebo",
+          "pid": 72,
+          "code": -2
+        }
+      ],
+      "frame": "exploration_end",
+      "registration": {
+        "limit": 0.2,
+        "accepted": 5,
+        "area": 90.8175,
+        "median": 0.08869192054014217,
+        "status": "PASS"
+      },
+      "return_attempts": 1,
+      "returned": true,
+      "first_return": true,
+      "task_wall_s": 95.444334745,
+      "wfd_selection_s": null,
+      "sensitivity": "NOT_VERIFIED",
+      "roi": 100.0,
+      "blacklisted": false,
+      "algorithm_outcome": "COMPLETED",
+      "endpoint": "PASS",
+      "shutdown_schema": "all_child_exits_v1",
+      "sha256": "45176dba33eb0c36d0986d7eb64d0dce2a53a0ebe642f28bff632a678e818c5b",
+      "wall_s": 133.78936886787415,
+      "finished": 1798202524.7715635
+    }
+  },
+  "CH3_V5A_P2": {
+    "metrics": {
+      "gid": {
+        "python_count": 1128,
+        "cpp_count": 1128,
+        "matched": 1128,
+        "missing": 0,
+        "extra": 0,
+        "sequence_holes": 0,
+        "coverage": 1.0,
+        "attribution": 1.0,
+        "sources": {
+          "controller_server": 1128
+        }
+      },
+      "tf_hz": 10.0,
+      "tf_max_gap": 0.10000000000000853,
+      "stamp_gap": 0.13000000000000256,
+      "stamp_reverse": 0,
+      "missing_feedback": [],
+      "missing_execution": [],
+      "cancels": 10,
+      "events": [],
+      "suspect": [],
+      "unclosed": null,
+      "explore": {
+        "controller_n": 882,
+        "dead": 0,
+        "dead_pct": 0.0,
+        "tv": 21.783260074909776,
+        "stall_s": 0,
+        "m": 34.40276871040197,
+        "s": 65.03,
+        "tv_m": 0.633183342255922,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 882,
+        "change": {},
+        "active_cycles": 0
+      },
+      "return": {
+        "controller_n": 236,
+        "dead": 1,
+        "dead_pct": 0.423728813559322,
+        "tv": 7.256464106962085,
+        "stall_s": 0,
+        "m": 8.885395656039265,
+        "s": 16.929999999999993,
+        "tv_m": 0.8166731553512735,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 235,
+        "change": {},
+        "active_cycles": 0
+      },
+      "total": {
+        "controller_n": 1118,
+        "dead": 1,
+        "dead_pct": 0.08944543828264759,
+        "tv": 29.03972418187186,
+        "stall_s": 0,
+        "m": 43.28816436644124,
+        "s": 81.96,
+        "tv_m": 0.6708467454532364,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 1117,
+        "change": {},
+        "active_cycles": 0
+      },
+      "epochs": [
+        {
+          "uid": "1c3bb63318ecd331c8b9dbea2ef42755",
+          "first": 1.0,
+          "last": 1.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "8abc93b75d152a74e0f0237da420a177",
+          "first": 5.0,
+          "last": 5.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "dd3711362bc219442158c5e86d09cb07",
+          "first": 9.0,
+          "last": 10.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "ade60056387fe702812b391d71ffd73c",
+          "first": 14.0,
+          "last": 14.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "66f67f7a49fd3225e98c96b73bb2dae4",
+          "first": 18.0,
+          "last": 18.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "39c1ad922af44d30d1b319bb36f22ed8",
+          "first": 22.0,
+          "last": 23.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "6fd86b8f1a896c5f6c301be6270206ca",
+          "first": 27.0,
+          "last": 27.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "ce054b414289df3aefa3587aa26da681",
+          "first": 31.0,
+          "last": 31.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "2356897c12c1417424a1646801a60bc3",
+          "first": 35.0,
+          "last": 35.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "a44856dbd4b9954c985d594e997e0d84",
+          "first": 39.0,
+          "last": 39.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "0203cbeb2c66c7cfc5eed4ec4b455044",
+          "first": 43.0,
+          "last": 44.0,
+          "commands": 1.0
+        }
+      ],
+      "progress_cycles": 1117,
+      "stuck": 0
+    },
+    "receipt": {
+      "request": {
+        "scene": "bookstore",
+        "start": "S0",
+        "block": "B0-V5",
+        "method": "O12",
+        "seed": 20265301,
+        "controller": "M3",
+        "status": "PILOT",
+        "slot": 351002,
+        "order": "2",
+        "run_id": 351002,
+        "episode_id": "CH3_V5A_P2"
+      },
+      "starts": 1,
+      "actions": 11,
+      "reason": "EMPTY_VALID",
+      "large90": 2,
+      "reverse120": 1,
+      "explore_distance_m": 34.40276871040197,
+      "explore_time_s": 65.03,
+      "total_time_s": 81.96,
+      "return_time_s": 16.929999999999993,
+      "state": "RECORDED",
+      "warning": [
+        {
+          "node": "gazebo",
+          "pid": 72,
+          "code": -2
+        }
+      ],
+      "frame": "exploration_end",
+      "registration": {
+        "limit": 0.2,
+        "accepted": 6,
+        "area": 107.00250000000001,
+        "median": 0.09262347969957689,
+        "status": "PASS"
+      },
+      "return_attempts": 1,
+      "returned": true,
+      "first_return": true,
+      "task_wall_s": 92.963442407,
+      "wfd_selection_s": null,
+      "sensitivity": "NOT_VERIFIED",
+      "roi": 100.0,
+      "blacklisted": false,
+      "algorithm_outcome": "COMPLETED",
+      "endpoint": "PASS",
+      "shutdown_schema": "all_child_exits_v1",
+      "sha256": "b12a171bb7fd56136dc9403d46e2a80d26d88669ffb00838690621a5b1205f4a",
+      "wall_s": 134.23162746429443,
+      "finished": 1798202679.0605776
+    }
+  },
+  "CH3_V5A_P3": {
+    "metrics": {
+      "gid": {
+        "python_count": 867,
+        "cpp_count": 867,
+        "matched": 867,
+        "missing": 0,
+        "extra": 0,
+        "sequence_holes": 0,
+        "coverage": 1.0,
+        "attribution": 1.0,
+        "sources": {
+          "controller_server": 867
+        }
+      },
+      "tf_hz": 10.0,
+      "tf_max_gap": 0.10000000000000853,
+      "stamp_gap": 0.14000000000000057,
+      "stamp_reverse": 0,
+      "missing_feedback": [],
+      "missing_execution": [],
+      "cancels": 6,
+      "events": [],
+      "suspect": [],
+      "unclosed": null,
+      "explore": {
+        "controller_n": 711,
+        "dead": 0,
+        "dead_pct": 0.0,
+        "tv": 21.36921786458697,
+        "stall_s": 0,
+        "m": 30.647045316754166,
+        "s": 64.94000000000001,
+        "tv_m": 0.6972684525938564,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 0,
+        "change": {},
+        "active_cycles": 0
+      },
+      "return": {
+        "controller_n": 148,
+        "dead": 0,
+        "dead_pct": 0.0,
+        "tv": 5.929081503301859,
+        "stall_s": 0,
+        "m": 4.611395750825885,
+        "s": 11.809999999999988,
+        "tv_m": 1.2857455364224555,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 0,
+        "change": {},
+        "active_cycles": 0
+      },
+      "total": {
+        "controller_n": 859,
+        "dead": 0,
+        "dead_pct": 0.0,
+        "tv": 27.29829936788883,
+        "stall_s": 0,
+        "m": 35.25844106758005,
+        "s": 76.75,
+        "tv_m": 0.7742344397917659,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 0,
+        "change": {},
+        "active_cycles": 0
+      }
+    },
+    "receipt": {
+      "request": {
+        "scene": "corridor",
+        "start": "C0",
+        "block": "C0-V5",
+        "method": "JDA",
+        "seed": 20265302,
+        "controller": "M0",
+        "status": "PILOT",
+        "slot": 351003,
+        "order": "3",
+        "run_id": 351003,
+        "episode_id": "CH3_V5A_P3"
+      },
+      "starts": 1,
+      "actions": 7,
+      "reason": "EMPTY_VALID",
+      "large90": 2,
+      "reverse120": 1,
+      "explore_distance_m": 30.647045316754166,
+      "explore_time_s": 64.94000000000001,
+      "total_time_s": 76.75,
+      "return_time_s": 11.809999999999988,
+      "state": "RECORDED",
+      "warning": [
+        {
+          "node": "async_slam_toolbox_node",
+          "pid": 262,
+          "code": -6
+        },
+        {
+          "node": "gazebo",
+          "pid": 72,
+          "code": -2
+        }
+      ],
+      "frame": "exploration_end",
+      "registration": {
+        "limit": 0.2,
+        "accepted": 12,
+        "area": 72.57,
+        "median": 0.03522957148341124,
+        "status": "PASS"
+      },
+      "return_attempts": 1,
+      "returned": true,
+      "first_return": true,
+      "task_wall_s": 76.750940103,
+      "wfd_selection_s": null,
+      "sensitivity": "PASS",
+      "roi": 100.0,
+      "blacklisted": false,
+      "algorithm_outcome": "COMPLETED",
+      "endpoint": "PASS",
+      "shutdown_schema": "all_child_exits_v1",
+      "sha256": "b16bd962bb975938a5e9fc17ee03751c84205294c38cc306f8eb3ed1265c3437",
+      "wall_s": 113.69126963615417,
+      "finished": 1798202812.813837
+    }
+  },
+  "CH3_V5A_P4_P2": {
+    "metrics": {
+      "gid": {
+        "python_count": 967,
+        "cpp_count": 967,
+        "matched": 967,
+        "missing": 0,
+        "extra": 0,
+        "sequence_holes": 0,
+        "coverage": 1.0,
+        "attribution": 1.0,
+        "sources": {
+          "controller_server": 967
+        }
+      },
+      "tf_hz": 10.003244295447173,
+      "tf_max_gap": 0.10000000000000853,
+      "stamp_gap": 0.14000000000000057,
+      "stamp_reverse": 0,
+      "missing_feedback": [],
+      "missing_execution": [],
+      "cancels": 7,
+      "events": [],
+      "suspect": [],
+      "unclosed": null,
+      "explore": {
+        "controller_n": 662,
+        "dead": 2,
+        "dead_pct": 0.3021148036253776,
+        "tv": 24.273767586797476,
+        "stall_s": 0,
+        "m": 27.015821142946724,
+        "s": 62.440000000000005,
+        "tv_m": 0.8985019355273182,
+        "recoveries": 0,
+        "throat_hits": 100,
+        "cycles": 662,
+        "change": {},
+        "active_cycles": 0
+      },
+      "return": {
+        "controller_n": 298,
+        "dead": 0,
+        "dead_pct": 0.0,
+        "tv": 7.2837743242271245,
+        "stall_s": 0,
+        "m": 13.972668138959701,
+        "s": 23.819999999999993,
+        "tv_m": 0.5212872911450553,
+        "recoveries": 0,
+        "throat_hits": 0,
+        "cycles": 287,
+        "change": {},
+        "active_cycles": 0
+      },
+      "total": {
+        "controller_n": 960,
+        "dead": 2,
+        "dead_pct": 0.20833333333333334,
+        "tv": 31.5575419110246,
+        "stall_s": 0,
+        "m": 40.988489281906425,
+        "s": 86.25999999999999,
+        "tv_m": 0.76991229644941,
+        "recoveries": 0,
+        "throat_hits": 100,
+        "cycles": 949,
+        "change": {},
+        "active_cycles": 0
+      },
+      "epochs": [
+        {
+          "uid": "1a8fb9d16c5591b1cf659fded58748ec",
+          "first": 1.0,
+          "last": 1.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "e7d87b8e4678c85a9d2d85d2ebf84002",
+          "first": 6.0,
+          "last": 6.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "df5e6d3c487fcccf6b425e00a364df44",
+          "first": 11.0,
+          "last": 11.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "37722c95dbfdab015ad4c4fcbe50b1f9",
+          "first": 16.0,
+          "last": 16.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "0af23482c6497f06adcbd78f5b1d5e18",
+          "first": 21.0,
+          "last": 21.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "3bbb474763154663730fe157151fd5b6",
+          "first": 26.0,
+          "last": 26.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "ccd649ab8be6189dc56f802304731039",
+          "first": 30.0,
+          "last": 30.0,
+          "commands": 1.0
+        },
+        {
+          "uid": "5fdb71b28c32649092d018f192bae747",
+          "first": 34.0,
+          "last": 35.0,
+          "commands": 1.0
+        }
+      ],
+      "progress_cycles": 959,
+      "stuck": 0
+    },
+    "receipt": {
+      "request": {
+        "scene": "corridor",
+        "start": "C0",
+        "block": "C0-V5",
+        "method": "JDA",
+        "seed": 20265302,
+        "controller": "M3",
+        "status": "PILOT",
+        "slot": 351004,
+        "order": "4",
+        "run_id": 351104,
+        "episode_id": "CH3_V5A_P4_P2"
+      },
+      "starts": 1,
+      "actions": 8,
+      "reason": "EMPTY_VALID",
+      "large90": 4,
+      "reverse120": 3,
+      "explore_distance_m": 27.015821142946724,
+      "explore_time_s": 62.440000000000005,
+      "total_time_s": 86.25999999999999,
+      "return_time_s": 23.819999999999993,
+      "state": "RECORDED",
+      "warning": [
+        {
+          "node": "gazebo",
+          "pid": 72,
+          "code": -2
+        }
+      ],
+      "frame": "exploration_end",
+      "registration": {
+        "limit": 0.2,
+        "accepted": 12,
+        "area": 72.57,
+        "median": 0.03134753632092771,
+        "status": "PASS"
+      },
+      "return_attempts": 1,
+      "returned": true,
+      "first_return": true,
+      "task_wall_s": 86.260005149,
+      "wfd_selection_s": null,
+      "sensitivity": "PASS",
+      "roi": 100.0,
+      "blacklisted": false,
+      "algorithm_outcome": "COMPLETED",
+      "endpoint": "PASS",
+      "shutdown_schema": "all_child_exits_v1",
+      "sha256": "2f0c48a9bba9ebfa90a9085e3d5ba39218cb8bb771566036280dfd216c917205",
+      "wall_s": 123.53790211677551,
+      "finished": 1798203345.0478013
+    }
+  }
+}
