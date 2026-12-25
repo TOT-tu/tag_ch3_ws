@@ -1,0 +1,63 @@
+{
+  "m1": {
+    "state": "HOLD",
+    "revision": "f24cf4035e7007f07e1e6f8893e73c49adc8b0532be89c80deca6f1a6b0a67ef:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:ca5db17179ce93d7098c7767715b64af9c93454c03df5d7c224fc6026dd9669a",
+    "recoveries": [
+      {
+        "phase": "drive",
+        "slot": "CH3_V4A_M1_T6_R1",
+        "failed": "CH3_V4A_M1_T6_R1",
+        "retry": "CH3_V4A_M1_T6_R1_P2",
+        "reason": "DDS_INITIAL_WAIT",
+        "timeline": "589ec27ff04f6ee8407f4d51587e8b4cc81552e94d2c2e7c85755e1e24a48938"
+      },
+      {
+        "phase": "drive",
+        "slot": "CH3_V4A_M1_T1_R2",
+        "failed": "CH3_V4A_M1_T1_R2",
+        "retry": "CH3_V4A_M1_T1_R2_P2",
+        "reason": "DDS_INITIAL_WAIT",
+        "timeline": "868033433a31422045f70697a763ec341e04b05ba6a51b5bff0849753d3b2000"
+      },
+      {
+        "phase": "drive",
+        "slot": "CH3_V4A_M1_T6_R2",
+        "failed": "CH3_V4A_M1_T6_R2",
+        "retry": "CH3_V4A_M1_T6_R2_P2",
+        "reason": "DDS_INITIAL_WAIT",
+        "timeline": "3ab31812df1b127f92d24e312fc58e6c1b97480eb45cdd320c9ea446f821632d"
+      }
+    ],
+    "archive": {
+      "files": 1000,
+      "sha256": "326db89d01a9d3ae21b051a1b0b51f097007b50833e9c4dcfb47aa134387900b"
+    }
+  },
+  "m2": {
+    "state": "COMPLETE",
+    "revision": "9529df4608a02eb2294bc21f12cea4456a112ef3de7f7d162dc273f8c820e0ac:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:ca5db17179ce93d7098c7767715b64af9c93454c03df5d7c224fc6026dd9669a",
+    "recoveries": [
+      {
+        "phase": "drive",
+        "slot": "CH3_V4A_M2_T3_R3",
+        "failed": "CH3_V4A_M2_T3_R3",
+        "retry": "CH3_V4A_M2_T3_R3_P2",
+        "reason": "DDS_INITIAL_WAIT",
+        "timeline": "d76075281d5efd24e5e6b39193ac022da2673099acb5bf8c815023a830c527dd"
+      }
+    ],
+    "archive": {
+      "files": 818,
+      "sha256": "7bc546ee324d77b49e41e6f078571e5ca6e1d5badb0b7782dea1aa941ae61c9b"
+    }
+  },
+  "m3": {
+    "state": "COMPLETE",
+    "revision": "361e66eca06e049b16310ce6cc22f0378e4167121643afe6d8dbc0277bf6ad41:d01a34aa15f6bfb2f614e99cc72e70e8627c252f69bb06b62b16cceb7ca904a3:ca5db17179ce93d7098c7767715b64af9c93454c03df5d7c224fc6026dd9669a",
+    "recoveries": [],
+    "archive": {
+      "files": 817,
+      "sha256": "2e79fd4c7b0af394ad888289694eedf84056ea1ae9ec355ac230775508c0ea1a"
+    }
+  }
+}
