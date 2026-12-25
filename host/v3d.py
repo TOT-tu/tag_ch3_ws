@@ -10,7 +10,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 base = ROOT/'runs'/sys.argv[1]
-if sys.argv[1] not in ("v3d_t6_diag_r3","v3d_t6_verify","v3e_t6_verify","v3f_joint_smoke") or base.resolve()!=base:
+formal=sys.argv[1] in ('v4a_ablation/m1','v4a_ablation/m2','v4a_ablation/m3')
+if not formal and sys.argv[1] not in ("v3d_t6_diag_r3","v3d_t6_verify","v3e_t6_verify","v3f_joint_smoke") or base.resolve()!=base:
     raise SystemExit("SCOPE")
 sys.path.insert(0,str(base/'overlay/src/tag_ch3_benchmark/scripts'))
 import runner
@@ -29,6 +30,14 @@ def main():
     drives=[r for r in jobs() if r['task'] in tasks and r['repeat']==1]
     check([(r['task'],r['seed']) for r in drives]==[(k,730001+10*int(k[1])) for k in tasks]
           and not (base/'drive').exists(), 'SLOT')
+    if formal:
+        drives=jobs()
+        check(len(drives)==18 and len({r['episode_id'] for r in drives})==18,'MATRIX')
+        for r in drives:
+            k=f"CH3_V2_{r['task']}_R{r['repeat']}"
+            ref=read(ROOT/'runs/baseline_v2b_formal/drive'/k/'request.json')
+            check(dict(r,episode_id=k)==ref,'PAIR')
+        check(rev==read(base/'identity.json')['revision'],'FREEZE')
     if diag:
         old=read(base/'batch_status.json')
         check(old['revision']==rev and old['state']=='HOLD' and
@@ -102,7 +111,9 @@ def main():
                         check(m==audit(folder,r,rev),'METRIC_DRIFT')
                         write(folder/'metrics.json',dict(m,runner_wall_s=elapsed))
                         update('VERIFYING',drive_dir=str(folder.relative_to(base)))
-                        if joint:
+                        if formal:
+                            pass  # seal all drives together after recomputation
+                        elif joint:
                             status.setdefault('archives',{})[ep]=pack(folder,work/(ep+'.zip'))
                         else:
                             status['archive']=pack(folder,work/'drive.zip')
@@ -110,6 +121,20 @@ def main():
                     break
             runner.qualified(work,rev)
         check(len(status['completed'])==len(probes)+len(drives) and runner.current_revision(OBSERVER)==rev,'FINAL')
+        if formal:
+            from plan import validate_parameters
+            trials=[]
+            for slot,r in zip(status['completed'][6:],drives):
+                folder=base/slot['path']
+                validate_parameters(read(folder/'params.json'))
+                rec=read(folder/'metrics.json')
+                check(dict(audit(folder,r,rev),runner_wall_s=rec['runner_wall_s'])==rec,'RECOMPUTE')
+                trials.append(rec)
+            data=work/'attempts/drive'
+            write(data/'summary.json',dict(trials=trials,recoveries=status['recoveries']))
+            stage=work/'archive_stage'
+            shutil.copytree(data,stage,ignore=lambda d,n:[x for x in n if (Path(d)/x).is_symlink()])
+            status['archive']=pack(stage,work/'drive.zip')
         update('COMPLETE',current=None)
     except BaseException as exc:
         update('HOLD',error=repr(exc))

@@ -1,0 +1,20 @@
+--- a/scripts/plan.py
++++ b/scripts/plan.py
+@@ -6,7 +6,7 @@
+ import yaml
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-NAV_SHA = '1a34f5d09f5a0bf6610a783680a280392e1f9423b63a86dfcb828c6cc673a05f'
++from identity import NAV_SHA, GROUP
+ AMCL_SHA = '72e03de45d8384a0231298354a31c15c281dd96e3b860abf298e8bde15c3ced0'
+ 
+ 
+@@ -47,7 +47,7 @@
+                 check(sha(root/'maps'/name) == digest, 'MAP_CHANGED')
+             check(audit['tasks'][key][m['kind']]['pass'], 'GEOMETRY')
+             suffix = '_P2' if mode == 'probe' and key == 'T1' and i == 1 else ''
+-            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V3F_JOINT_{key}_R{i}",
++            result.append(dict(task=key, repeat=i, episode_id=f"CH3_V4A_{GROUP}_{key}_R{i}",
+                                scene=scene, seed=730000+10*n+i, world_pose=spec['start'],
+                                z=0.10 if scene=='corridor' else 0.11,
+                                start=transform(spec['start'], m['tf']),

@@ -1,0 +1,62 @@
+{
+  "valid": 17,
+  "hold": "CH3_V4A_M1_T6_R3",
+  "terminal": {
+    "state": "SUCCEEDED",
+    "uuid": "79fa9e1bc3944e6cb02c8c90fa6a8f4c",
+    "submitted": 1,
+    "timeout": false,
+    "path_check": {
+      "offset_m": 0.0,
+      "planner_tolerance_m": 0.5,
+      "arrival_tolerance_m": 0.15,
+      "outside_arrival_radius": false
+    }
+  },
+  "tf_count": 947,
+  "tf": {
+    "distance_m": 3.067288266437483,
+    "tf_max_gap_s": 0.13,
+    "tf_gap_over_1s_count": 0,
+    "tf_max_age_s": 0.05,
+    "tf_hz": 9.989316239316238,
+    "windows_20s": 739,
+    "stalled_windows": 643
+  },
+  "gid": {
+    "python_count": 1460,
+    "cpp_count": 1460,
+    "matched": 1460,
+    "missing": 0,
+    "extra": 0,
+    "sequence_holes": 0,
+    "coverage": 1.0,
+    "attribution": 1.0,
+    "sources": {
+      "controller_server": 1430,
+      "behavior_server": 30
+    }
+  },
+  "command_gap_s": 0.03,
+  "feedback": 571,
+  "feedback_gap_s": 0.16,
+  "max_feedback_gap_s": 0.21,
+  "cleanup": {
+    "failed": [
+      [
+        "observer",
+        "ValueError('CLEANUP')"
+      ]
+    ],
+    "roles": [
+      "benchmark",
+      "command_source",
+      "observer"
+    ]
+  },
+  "observer_complete": "NOT_VERIFIED",
+  "archive": {
+    "files": 1000,
+    "sha256": "326db89d01a9d3ae21b051a1b0b51f097007b50833e9c4dcfb47aa134387900b"
+  }
+}

@@ -205,7 +205,7 @@ class NavStallObserverNode:
         f=lambda x:x is not None and time.monotonic_ns()-x<=5_000_000_000
         if self.core.clock_valid and f(self.core.last_clock_receive_ns) and f(self.core.last_odom_receive_ns):self.write_ready("READY")
     def spin(self):
-        while self.rclpy.ok():
+        while self.rclpy.ok() and not self.stop_requested:
             self.rclpy.spin_once(self.node, timeout_sec=0.2)
     def close(self):self.core.close();self.node.destroy_node()
 
@@ -213,14 +213,22 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument("--output",required=True);ap.add_argument("--run-id",required=True);ap.add_argument("--episode-id",required=True);ap.add_argument("--config",required=True);ap.add_argument("--source-revision",default="");ap.add_argument("--synthetic-fixture",action="store_true");a=ap.parse_args()
     if a.synthetic_fixture:o=PassiveObserver(a.output,a.run_id,a.episode_id,load_config(a.config));o.write_status("NOT_READY");o.close();return 0
     try:
-        import rclpy;rclpy.init();n=NavStallObserverNode(a.output,a.run_id,a.episode_id,load_config(a.config),a.source_revision)
+        import rclpy
+        from rclpy.signals import SignalHandlerOptions
+        rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
+        n=NavStallObserverNode(a.output,a.run_id,a.episode_id,load_config(a.config),a.source_revision)
+        n.stop_requested=False
         def stop(*_):
-            try: rclpy.try_shutdown()
-            except Exception: pass
-        signal.signal(signal.SIGINT,stop);signal.signal(signal.SIGTERM,stop)
-        try: n.spin()
-        except Exception: pass
-        n.close()
+            n.stop_requested=True
+        signal.signal(signal.SIGINT,stop)
+        signal.signal(signal.SIGTERM,stop)
+        try:
+            n.spin()
+        finally:
+            try:
+                n.close()
+            finally:
+                rclpy.try_shutdown()
     except Exception as exc:_atomic_json(Path(a.output)/"observer_ready.json",{"schema":"tag_ch2_nav_stall_observer_ready_v2","run_id":a.run_id,"episode_id":a.episode_id,"ready":False,"status":"START_FAILED","error":str(exc)});return 1
     return 0
 if __name__=="__main__":raise SystemExit(main())
