@@ -1,0 +1,32 @@
+--- a/side.py
++++ b/side.py
+@@ -25,11 +25,13 @@
+             expected['FollowPath.'+name+'.cost_weight']=d[name]['cost_weight']
+     client=node.create_client(GetParameters,'/controller_server/get_parameters')
+     require(client.wait_for_service(timeout_sec=10.),'CONTROLLER_RPC')
+-    future=client.call_async(GetParameters.Request(names=list(expected)))
+-    rclpy.spin_until_future_complete(node,future,timeout_sec=10.)
+-    actual=dict(zip(expected,map(parameter_value_to_python,future.result().values)))
+-    save('controller.json',dict(expected=expected,actual=actual))
+-    require(actual==expected,'CONTROLLER_MISMATCH')
++    from readback import verify_values
++    def log(row):
++        with (E/"parameter_attempts.jsonl").open("a") as out:
++            print(json.dumps(row),file=out)
++    verify_values(client,GetParameters.Request(names=list(expected)),
++                  lambda f:rclpy.spin_until_future_complete(node,f,timeout_sec=10.),
++                  parameter_value_to_python,expected,log,save)
+ 
+ def main():
+     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
+--- a/contracts.py
++++ b/contracts.py
+@@ -26,7 +26,7 @@
+ 
+ 
+ def request(i,k=1):
+-    require(1<=i<=72 and 1<=k<=3,'BOUNDS')
++    require(1<=i<=72 and 1<=k<=(4 if i>=38 else 3),'BOUNDS')
+     b,pos=divmod(i-1,4)
+     scene,local=divmod(b,9)
+     rep,start=divmod(local,3)
